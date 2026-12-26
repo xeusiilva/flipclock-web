@@ -74,5 +74,6 @@ Public standalone build of **Flip Clock Workstation Pro** (hosted on GitHub Page
 | Weather doesn't update | Check access to `api.open-meteo.com` or hide the widget via the eye icon. |
 | Screen turns off with Wake Lock enabled | Switch keep-awake mode (Native API / Loop Video) from the header control. |
 
-## Security
+## Changelog & Security
+- Consolidated history in [CHANGELOG_HISTORICO.md](CHANGELOG_HISTORICO.md) (PT-BR) and [closed Issues](../../issues?q=is%3Aissue+is%3Aclosed).
 - Privacy policy and reporting instructions in [SECURITY.md](SECURITY.md).

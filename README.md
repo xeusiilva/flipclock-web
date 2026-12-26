@@ -74,5 +74,6 @@ Versão pública standalone do **Flip Clock Workstation Pro** (publicada via Git
 | Clima não atualiza | Verifique acesso à API pública `api.open-meteo.com` ou oculte o widget pelo ícone do olho. |
 | Tela apaga mesmo com Wake Lock ativo | Troque o modo de tela ligada (API Nativa / Vídeo em Loop) nas opções do cabeçalho. |
 
-## Segurança
+## Histórico & Segurança
+- Histórico consolidado em [CHANGELOG_HISTORICO.md](CHANGELOG_HISTORICO.md) e [Issues fechadas](../../issues?q=is%3Aissue+is%3Aclosed).
 - Regras de privacidade e reporte em [SECURITY.md](SECURITY.md).
