@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Flip Clock Workstation Pro — Relógio flip 3D, Pomodoro, Deadline, Alarmes com soneca, mixer de sons de foco offline, World Clock e clima em tempo real.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Flip Clock Online — Workstation Pro">
+  <meta property="og:description" content="Relógio flip 3D com Pomodoro, Deadline, Alarmes, sons ambiente offline, World Clock e proteção OLED.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Flip Clock Online — Workstation Pro">
+  <meta name="twitter:description" content="Relógio flip 3D com Pomodoro, Deadline, Alarmes e sons de foco offline.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta property="og:url" content="https://xeusiilva.github.io/flipclock-web/">
+  <meta property="og:image" content="https://xeusiilva.github.io/flipclock-web/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:image" content="https://xeusiilva.github.io/flipclock-web/og-image.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Flip Clock Online — Workstation Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="pure-dark">
+
+<!-- Elemento flutuante de Tooltip global -->
+  <div class="custom-tooltip" id="appTooltip"></div>
+
+  <!-- Dimmer para Modo Noturno -->
+  <div class="dimmer-overlay" id="dimmerOverlay"></div>
+
+  <!-- Vídeo discreto em loop para manter a tela acesa (Video Wake Lock, sem binário em web/) -->
+  <video class="wake-keepalive-video" id="wakeKeepAliveVideo" muted loop playsinline aria-hidden="true"></video>
+
+  <!-- Header Superior Original -->
+  <header class="header-bar" id="headerBar">
+    <div class="brand-logo">
+      <span id="brandLogoText">Relógio Digital</span>
+    </div>
+
+    <div class="header-actions">
+      <!-- Sons de Foco (Mixer Lo-Fi / Ruído) -->
+      <button class="icon-btn" id="btnSoundMixer" data-tooltip-key="tooltipSoundMixer">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+        </svg>
+      </button>
+
+      <!-- World Clock (Mapa Mundi) -->
+      <button class="icon-btn" id="btnWorldClock" data-tooltip-key="tooltipWorldClock">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+      </button>
+
+      <!-- Picture-in-Picture (PiP) -->
+      <button class="icon-btn" id="btnPiP" data-tooltip-key="tooltipPiP">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+          <rect x="11" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.3"></rect>
+        </svg>
+      </button>
+
+      <!-- Lembretes & Alarme (Sino) -->
+      <button class="icon-btn" id="btnReminders" data-tooltip-key="tooltipReminders">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+        </svg>
+        <span class="active-reminder-dot" id="reminderDot"></span>
+      </button>
+
+      <!-- Visibilidade & Modo Zen (Olho) -->
+      <button class="icon-btn" id="btnEyeVisibility" data-tooltip-key="tooltipEyeVisibility">
+        <svg id="eyeIconNormal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg>
+        <svg id="eyeIconOff" style="display: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"></path>
+        </svg>
+      </button>
+
+      <!-- Fullscreen -->
+      <button class="icon-btn" id="btnFullscreen" data-tooltip-key="tooltipFullscreen">
+        <svg id="fsIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+        </svg>
+      </button>
+
+      <!-- Dimmer / Brilho -->
+      <button class="icon-btn" id="btnBrightness" data-tooltip-key="tooltipBrightness">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+      </button>
+
+      <!-- Manter Tela Acesa (Wake Lock — abre popover com 3 modos) -->
+      <button class="icon-btn active" id="btnHeaderWakeLock" data-tooltip-key="tooltipHeaderWakeLock" aria-haspopup="menu" aria-expanded="false" aria-controls="wakePopover">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"></path>
+        </svg>
+        <span class="wake-status-dot" id="wakeStatusDot"></span>
+      </button>
+
+      <!-- Settings (Engrenagem) -->
+      <button class="icon-btn" id="btnSettings" data-tooltip-key="tooltipSettings">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- POPOVER DO MIXER DE SONS DE FOCO -->
+  <div class="sound-popover" id="soundPopover">
+    <div class="sound-header">
+      <span class="sound-title" id="soundMixerTitle">🎧 Sons de Foco & Ambiente</span>
+      <button class="btn-toggle-all-sounds" id="btnMuteAllSounds">Silenciar</button>
+    </div>
+    <div class="sound-list">
+      
+      <!-- Chuva -->
+      <div class="sound-item">
+        <div class="sound-item-top">
+          <span class="sound-item-name">🌧️ <span class="sound-lbl-rain">Chuva Suave</span></span>
+          <span class="sound-vol-val" id="valRain">0%</span>
+        </div>
+        <input type="range" class="sound-slider" id="sliderRain" min="0" max="100" value="0">
+      </div>
+
+      <!-- Lareira -->
+      <div class="sound-item">
+        <div class="sound-item-top">
+          <span class="sound-item-name">🪵 <span class="sound-lbl-fire">Lareira / Crepitar</span></span>
+          <span class="sound-vol-val" id="valFire">0%</span>
+        </div>
+        <input type="range" class="sound-slider" id="sliderFire" min="0" max="100" value="0">
+      </div>
+
+      <!-- Ondas do Mar -->
+      <div class="sound-item">
+        <div class="sound-item-top">
+          <span class="sound-item-name">🌊 <span class="sound-lbl-waves">Ondas do Mar</span></span>
+          <span class="sound-vol-val" id="valWaves">0%</span>
+        </div>
+        <input type="range" class="sound-slider" id="sliderWaves" min="0" max="100" value="0">
+      </div>
+
+      <!-- Cafeteria -->
+      <div class="sound-item">
+        <div class="sound-item-top">
+          <span class="sound-item-name">☕ <span class="sound-lbl-cafe">Ambiente Café</span></span>
+          <span class="sound-vol-val" id="valCafe">0%</span>
+        </div>
+        <input type="range" class="sound-slider" id="sliderCafe" min="0" max="100" value="0">
+      </div>
+
+      <!-- Ruído Marrom (Foco Profundo) -->
+      <div class="sound-item">
+        <div class="sound-item-top">
+          <span class="sound-item-name">🧠 <span class="sound-lbl-brown">Ruído Marrom (Foco)</span></span>
+          <span class="sound-vol-val" id="valBrown">0%</span>
+        </div>
+        <input type="range" class="sound-slider" id="sliderBrown" min="0" max="100" value="0">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- POPOVER DE VISIBILIDADE / MODO ZEN -->
+  <div class="eye-popover" id="eyePopover">
+    <div class="eye-popover-header">
+      <span class="eye-popover-title" id="eyeMenuTitle">👁️ Visibilidade & Foco</span>
+    </div>
+    <button class="btn-zen-mode" id="btnToggleZenMode">
+      ✨ <span id="lblZenBtnText">Modo Zen (Só Relógio)</span>
+    </button>
+    <div class="eye-toggle-list">
+      <label class="eye-toggle-item">
+        <span>⏱️ <span id="eyeLblSeconds">Segundos</span></span>
+        <input type="checkbox" id="eyeSwitchSeconds" checked>
+      </label>
+      <label class="eye-toggle-item">
+        <span>🌦️ <span id="eyeLblWeather">Widget de Clima</span></span>
+        <input type="checkbox" id="eyeSwitchWeather" checked>
+      </label>
+      <label class="eye-toggle-item">
+        <span>🌍 <span id="eyeLblWorldClock">Outras Cidades (World)</span></span>
+        <input type="checkbox" id="eyeSwitchWorldClock" checked>
+      </label>
+      <label class="eye-toggle-item">
+        <span>🎯 <span id="eyeLblFocus">Foco do Dia (Meta)</span></span>
+        <input type="checkbox" id="eyeSwitchFocus" checked>
+      </label>
+      <label class="eye-toggle-item">
+        <span>📅 <span id="eyeLblDate">Data e Ano</span></span>
+        <input type="checkbox" id="eyeSwitchDate">
+      </label>
+      <label class="eye-toggle-item highlight">
+        <span>🛑 <span id="eyeLblAutoHide">Ocultar ao Parar Mouse</span></span>
+        <input type="checkbox" id="eyeSwitchAutoHide" checked>
+      </label>
+    </div>
+  </div>
+
+  <!-- POPOVER DE MANTER TELA ACESA (3 MODOS: DESLIGADO | NATIVO | VÍDEO) -->
+  <div class="wake-popover" id="wakePopover" role="menu" aria-labelledby="wakePopoverTitle">
+    <div class="wake-popover-header">
+      <span class="wake-popover-title" id="wakePopoverTitle">Manter Tela Acesa</span>
+      <span class="wake-live-badge status-off" id="wakeLiveStatusBadge">Desligado</span>
+    </div>
+    <div class="wake-pop-list">
+      <button type="button" class="wake-pop-opt" role="menuitemradio" aria-checked="false" data-wake-mode="off" id="wakeOptOff">
+        <span class="wake-opt-dot off" aria-hidden="true"></span>
+        <span class="wake-opt-text">
+          <strong id="wakeOptOffTitle">Desligado</strong>
+          <small id="wakeOptOffDesc">Segue o bloqueio normal do Windows.</small>
+        </span>
+        <svg class="wake-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="wake-pop-opt" role="menuitemradio" aria-checked="false" data-wake-mode="native" id="wakeOptNative">
+        <span class="wake-opt-dot native" aria-hidden="true"></span>
+        <span class="wake-opt-text">
+          <strong id="wakeOptNativeTitle">Nativo (Wake Lock API)</strong>
+          <small id="wakeOptNativeDesc">Leve e padrão; libera ao fechar a janela.</small>
+        </span>
+        <svg class="wake-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+      <button type="button" class="wake-pop-opt" role="menuitemradio" aria-checked="false" data-wake-mode="video" id="wakeOptVideo">
+        <span class="wake-opt-dot video" aria-hidden="true"></span>
+        <span class="wake-opt-text">
+          <strong id="wakeOptVideoTitle">Vídeo em Loop</strong>
+          <small id="wakeOptVideoDesc">Alternativa via mídia para ambientes restritos.</small>
+        </span>
+        <svg class="wake-opt-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </button>
+    </div>
+    <div class="wake-popover-footer">
+      <span id="wakePopoverSyncLabel">Sincronizado com Configurações</span>
+      <span id="wakePopoverEscLabel">Esc para fechar</span>
+    </div>
+  </div>
+
+  <!-- Container Principal do Flip Clock -->
+  <main class="clock-container" id="clockContainer">
+    
+    <!-- Banner de Urgência de Deadline (<60min) -->
+    <div class="deadline-urgent-banner" id="deadlineUrgentBanner">
+      <span>⚠️</span>
+      <span id="deadlineUrgentText">PRAZO IMINENTE: MENOS DE 1 HORA RESTANTE!</span>
+    </div>
+
+    <!-- Linha de Rótulos Superiores (Dias / Horas / Minutos em Deadline) -->
+    <div class="group-labels-row" id="groupLabelsRow" style="display: none;">
+      <div class="group-label-item" id="lblGroup1">DIAS</div>
+      <div class="group-label-spacer"></div>
+      <div class="group-label-item" id="lblGroup2">HORAS</div>
+      <div class="group-label-spacer"></div>
+      <div class="group-label-item" id="lblGroup3">MINUTOS</div>
+    </div>
+
+    <div class="clock-display" id="clockDisplay">
+      
+      <!-- GRUPO 1: HORAS ou DIAS -->
+      <div class="time-group" id="groupHours">
+        <div class="ampm-badge" id="ampmBadge">PM</div>
+        
+        <!-- C1 -->
+        <div class="flip-card" id="card-c1">
+          <div class="card-glare"></div>
+          <div class="card-half static top"><span>0</span></div>
+          <div class="card-half static bottom"><span>0</span></div>
+          <div class="card-half flap-top"><span>0</span></div>
+          <div class="card-half flap-bottom"><span>0</span></div>
+        </div>
+
+        <!-- C2 -->
+        <div class="flip-card" id="card-c2">
+          <div class="card-glare"></div>
+          <div class="card-half static top"><span>0</span></div>
+          <div class="card-half static bottom"><span>0</span></div>
+          <div class="card-half flap-top"><span>0</span></div>
+          <div class="card-half flap-bottom"><span>0</span></div>
+        </div>
+      </div>
+
+      <!-- Dois Pontos 1 -->
+      <div class="colon-separator" id="colon1">
+        <div class="colon-dot"></div>
+        <div class="colon-dot"></div>
+      </div>
+
+      <!-- GRUPO 2: MINUTOS ou HORAS -->
+      <div class="time-group" id="groupMinutes">
+        <!-- C3 -->
+        <div class="flip-card" id="card-c3">
+          <div class="card-glare"></div>
+          <div class="card-half static top"><span>0</span></div>
+          <div class="card-half static bottom"><span>0</span></div>
+          <div class="card-half flap-top"><span>0</span></div>
+          <div class="card-half flap-bottom"><span>0</span></div>
+        </div>
+
+        <!-- C4 -->
+        <div class="flip-card" id="card-c4">
+          <div class="card-glare"></div>
+          <div class="card-half static top"><span>0</span></div>
+          <div class="card-half static bottom"><span>0</span></div>
+          <div class="card-half flap-top"><span>0</span></div>
+          <div class="card-half flap-bottom"><span>0</span></div>
+        </div>
+      </div>
+
+      <!-- Dois Pontos 2 -->
+      <div class="colon-separator" id="colon2">
+        <div class="colon-dot"></div>
+        <div class="colon-dot"></div>
+      </div>
+
+      <!-- GRUPO 3: SEGUNDOS ou MINUTOS -->
+      <div class="time-group" id="groupSeconds">
+        <!-- C5 -->
+        <div class="flip-card" id="card-c5">
+          <div class="card-glare"></div>
+          <div class="card-half static top"><span>0</span></div>
+          <div class="card-half static bottom"><span>0</span></div>
+          <div class="card-half flap-top"><span>0</span></div>
+          <div class="card-half flap-bottom"><span>0</span></div>
+        </div>
+
+        <!-- C6 -->
+        <div class="flip-card" id="card-c6">
+          <div class="card-glare"></div>
+          <div class="card-half static top"><span>0</span></div>
+          <div class="card-half static bottom"><span>0</span></div>
+          <div class="card-half flap-top"><span>0</span></div>
+          <div class="card-half flap-bottom"><span>0</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Controles Flutuantes do Modo Pomodoro (Exibido apenas em Modo Pomodoro) -->
+    <div class="pomodoro-controls-wrap" id="pomodoroControlsWrap">
+      <div class="pomodoro-actions">
+        <button class="btn-pomodoro-main" id="btnPomodoroToggle">
+          <span id="pomoBtnIcon">▶</span>
+          <span id="pomoBtnText">Iniciar Pomodoro</span>
+        </button>
+        <button class="btn-pomodoro-sub" id="btnPomodoroReset" title="Reiniciar">
+          <span>🔄</span>
+          <span id="pomoResetText">Reiniciar</span>
+        </button>
+      </div>
+      <div class="pomodoro-presets">
+        <button class="pomo-pill active" data-mins="25">🍅 25 min</button>
+        <button class="pomo-pill" data-mins="50">⚡ 50 min</button>
+        <button class="pomo-pill" data-mins="15">☕ 15 min (Pausa)</button>
+        <button class="pomo-pill" data-mins="5">🌿 5 min (Pausa)</button>
+      </div>
+    </div>
+
+    <!-- Linha de Informações: Data & Clima -->
+    <div class="info-row">
+      <div class="date-display" id="dateDisplay">Carregando data...</div>
+      
+      <!-- Widget de Clima -->
+      <div class="weather-badge" id="weatherBadge" data-tooltip-key="tooltipWeather">
+        <span id="weatherIcon">⛅</span>
+        <span id="weatherText">Carregando clima...</span>
+      </div>
+
+      <!-- Badge de Deadline Ativa na Tela Principal -->
+      <div class="deadline-badge" id="deadlineBadge" data-tooltip-key="tooltipDeadlineBadge">
+        <span id="deadlineBadgeIcon">⏳</span>
+        <span id="deadlineBadgeText">Prazo Ativo</span>
+      </div>
+    </div>
+
+    <!-- World Clock Chips (Até 2 países selecionados) -->
+    <div class="world-clock-row" id="worldClockRow">
+      <!-- Chips gerados dinamicamente -->
+    </div>
+
+    <!-- Foco do Dia (Momentum Style) -->
+    <div class="daily-focus-wrap" id="dailyFocusWrap">
+      <input type="checkbox" class="focus-check" id="focusCheck">
+      <input type="text" class="focus-input" id="focusInput" placeholder="Qual é o seu foco principal hoje?">
+    </div>
+
+  </main>
+
+  <!-- MINI DOCK RETRÔ NA BASE DA TELA -->
+  <nav class="bottom-dock" id="bottomDock">
+    <button class="dock-btn active" data-mode="clock" id="dockBtnClock">
+      <span>⏰</span> <span class="dock-lbl-clock">Relógio</span>
+    </button>
+    <button class="dock-btn" data-mode="pomodoro" id="dockBtnPomodoro">
+      <span>⏳</span> <span class="dock-lbl-pomodoro">Pomodoro</span>
+    </button>
+    <button class="dock-btn" data-mode="deadline" id="dockBtnDeadline">
+      <span>📅</span> <span class="dock-lbl-deadline">Deadline</span>
+    </button>
+  </nav>
+
+  <!-- MODAL DO WORLD CLOCK COM MINI-MAPA MUNDI SVG REFINADO & BUSCA GLOBAL -->
+  <div class="map-modal-overlay" id="mapModalOverlay">
+    <div class="map-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span style="font-size: 19px;">🌍</span>
+          <h3 class="modal-title" id="mapModalTitle">World Clock — Escolha até 2 Cidades</h3>
+        </div>
+        <button class="btn-close-modal" id="btnCloseMapModal">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Barra de Chips das Cidades Ativas -->
+      <div class="map-selected-chips-bar" id="mapSelectedChipsBar">
+        <span class="map-selected-label" id="lblSelectedCities">Ativas (máx 2):</span>
+        <div id="selectedChipsContainer" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+      </div>
+
+      <!-- Mapa Mundi SVG Vetorial Escuro Detalhado -->
+      <div class="map-svg-wrap">
+        <svg class="map-svg" viewBox="0 0 1000 500" fill="none" xmlns="http://www.w3.org/2000/svg" id="worldMapSvg">
+          <!-- Grade de Coordenadas (Meridianos e Paralelos) -->
+          <g stroke="rgba(255, 255, 255, 0.05)" stroke-width="1" stroke-dasharray="4,4">
+            <line x1="0" y1="83" x2="1000" y2="83"/>
+            <line x1="0" y1="167" x2="1000" y2="167"/>
+            <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255, 255, 255, 0.12)" stroke-dasharray="none"/>
+            <line x1="0" y1="333" x2="1000" y2="333"/>
+            <line x1="0" y1="417" x2="1000" y2="417"/>
+            <line x1="167" y1="0" x2="167" y2="500"/>
+            <line x1="333" y1="0" x2="333" y2="500"/>
+            <line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255, 255, 255, 0.12)" stroke-dasharray="none"/>
+            <line x1="667" y1="0" x2="667" y2="500"/>
+            <line x1="833" y1="0" x2="833" y2="500"/>
+          </g>
+
+          <!-- Silhuetas dos Continentes com Estilo Slate Escuro -->
+          <g fill="#181b24" stroke="#2a3040" stroke-width="1.2" stroke-linejoin="round">
+            <!-- América do Norte & Groenlândia -->
+            <path d="M120 70 L170 65 L190 90 L160 120 L130 110 Z"/>
+            <path d="M370 35 L440 35 L430 80 L380 90 Z"/>
+            <path d="M180 120 L240 75 L330 75 L360 115 L350 160 L320 180 L290 195 L295 235 L285 240 L280 220 L260 210 L250 250 L220 230 L200 190 L170 160 Z"/>
+            <path d="M220 230 L250 250 L270 270 L285 285 L275 295 L250 275 L220 250 Z"/>
+
+            <!-- América do Sul -->
+            <path d="M275 295 L310 290 L340 310 L370 320 L370 350 L340 400 L310 440 L290 470 L280 470 L290 410 L280 370 L265 330 Z"/>
+
+            <!-- Europa -->
+            <path d="M470 115 L495 105 L490 135 L465 135 Z"/>
+            <path d="M520 60 L570 70 L550 120 L520 110 Z"/>
+            <path d="M450 160 L480 160 L480 190 L450 190 Z"/>
+            <path d="M460 150 L520 130 L550 140 L530 180 L490 190 L460 180 L450 160 Z"/>
+            <path d="M510 170 L530 195 L520 205 L505 185 Z"/>
+
+            <!-- África -->
+            <path d="M460 195 L560 195 L580 230 L610 260 L580 300 L560 360 L520 420 L480 400 L470 330 L430 260 L440 220 Z"/>
+            <path d="M590 350 L610 350 L600 390 L585 390 Z"/>
+
+            <!-- Ásia -->
+            <path d="M550 210 L600 210 L610 260 L570 265 L550 230 Z"/>
+            <path d="M560 60 L890 60 L870 110 L810 140 L700 130 L570 110 Z"/>
+            <path d="M670 210 L730 210 L700 280 L670 250 Z"/>
+            <path d="M710 140 L850 140 L840 220 L780 250 L730 210 Z"/>
+            <path d="M750 230 L790 230 L800 290 L770 290 Z"/>
+            <path d="M860 130 L890 145 L870 180 L850 160 Z"/>
+            <path d="M780 300 L850 300 L880 340 L800 340 Z"/>
+
+            <!-- Oceania -->
+            <path d="M800 360 L920 360 L930 430 L880 440 L820 430 L800 390 Z"/>
+            <path d="M945 425 L965 425 L955 465 L940 465 Z"/>
+          </g>
+
+          <!-- Grupo de Pinos Dinâmicos -->
+          <g id="mapPinsDynamicGroup"></g>
+        </svg>
+      </div>
+
+      <!-- Barra de Busca de Cidades e Países -->
+      <div class="city-search-bar">
+        <input type="text" class="city-search-input" id="citySearchInput" placeholder="🔍 Buscar cidade ou país (ex: Roma, Berlim, Tóquio, Toronto, Buenos Aires)...">
+      </div>
+
+      <!-- Lista Scrollável de Cidades -->
+      <div class="city-picker-list" id="cityPickerList">
+        <!-- Renderizado dinamicamente pelo JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURAÇÃO DE DEADLINE & LEMBRETES -->
+  <div class="modal-overlay" id="remindersOverlay">
+    <div class="modal-card" id="remindersModal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+          <h3 class="modal-title" id="remindersModalTitle">Configurar Prazos & Lembretes</h3>
+        </div>
+        <button class="btn-close-modal" id="btnCloseReminders">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="modal-tabs">
+        <button class="tab-btn active" id="tabDeadline">⏳ Deadline</button>
+        <button class="tab-btn" id="tabTimer">⏱️ Pomodoro</button>
+        <button class="tab-btn" id="tabDateTime">🔔 Alarme / Lembrete</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- ABA 1: DEADLINE / FECHAMENTO (FEATURE DA IMAGEM) -->
+        <div class="tab-pane active" id="paneDeadline">
+          <span class="field-hint" id="hintDeadlinePresets">Presets de Prazos Críticos</span>
+          <div class="presets-grid">
+            <div class="preset-pill" id="presetEndOfDay">
+              <div class="preset-head"><span>🏁</span> <strong class="preset-title-text">Fim do Expediente</strong></div>
+              <span class="preset-desc">Hoje às 18:00</span>
+            </div>
+            <div class="preset-pill" id="presetEndOfWeek">
+              <div class="preset-head"><span>🍻</span> <strong class="preset-title-text">Sexta-feira</strong></div>
+              <span class="preset-desc">Sexta às 18:00</span>
+            </div>
+            <div class="preset-pill" id="presetEndOfMonth">
+              <div class="preset-head"><span>📊</span> <strong class="preset-title-text">Fechamento Mensal</strong></div>
+              <span class="preset-desc">Último dia do mês</span>
+            </div>
+            <div class="preset-pill" id="presetTaxDeadline">
+              <div class="preset-head"><span>📑</span> <strong class="preset-title-text">Entrega de Impostos</strong></div>
+              <span class="preset-desc">Dia 20 do mês</span>
+            </div>
+          </div>
+
+          <div class="form-divider"><span id="orCustomDeadlineText">ou prazo personalizado</span></div>
+
+          <div class="input-box">
+            <label id="lblDeadlineDate">Data e Hora de Vencimento</label>
+            <input type="datetime-local" class="custom-input" id="inputDeadlineDateTime">
+          </div>
+
+          <div class="input-box">
+            <label id="lblDeadlineTitle">Nome do Prazo / Evento</label>
+            <input type="text" class="custom-input" id="inputDeadlineTitle" placeholder="Ex: Fechamento Contábil, Entrega de Sprint...">
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label" id="lblDeadlineSound">Alarme Sonoro aos 60m e Término</span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchDeadlineSound" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <button class="btn-submit-action" id="btnActivateDeadline">
+            <span id="btnActivateDeadlineText">Ativar Contagem de Deadline (DD:HH:MM)</span>
+          </button>
+          <button type="button" class="btn-cancel-deadline" id="btnCancelDeadline" style="display: none;">
+            <span id="btnCancelDeadlineText">✕ Cancelar Prazo Ativo</span>
+          </button>
+        </div>
+
+        <!-- ABA 2: POMODORO -->
+        <div class="tab-pane" id="paneTimer">
+          <span class="field-hint" id="fieldHealthTips">Dicas de Foco e Bem-Estar</span>
+          <div class="presets-grid">
+            <div class="preset-pill" data-preset="pomodoro" data-mins="25">
+              <div class="preset-head"><span>🍅</span> <strong class="preset-title-text">Pomodoro</strong></div>
+              <span class="preset-desc">25 min foco</span>
+            </div>
+            <div class="preset-pill" data-preset="shortBreak" data-mins="5">
+              <div class="preset-head"><span>☕</span> <strong class="preset-title-text">Pausa Curta</strong></div>
+              <span class="preset-desc">5 min relaxar</span>
+            </div>
+            <div class="preset-pill" data-preset="eyeRest" data-mins="20">
+              <div class="preset-head"><span>👁️</span> <strong class="preset-title-text">Visão 20-20</strong></div>
+              <span class="preset-desc">20 min tela</span>
+            </div>
+            <div class="preset-pill" data-preset="walk" data-mins="45">
+              <div class="preset-head"><span>🚶</span> <strong class="preset-title-text">Caminhada</strong></div>
+              <span class="preset-desc">45 min postura</span>
+            </div>
+          </div>
+
+          <div class="inputs-row" style="margin-top: 10px;">
+            <div class="input-box">
+              <label id="hoursLabel">Horas</label>
+              <input type="number" class="custom-input" id="inputTimerHours" min="0" max="23" value="0">
+            </div>
+            <div class="input-box">
+              <label id="minutesLabel">Minutos</label>
+              <input type="number" class="custom-input" id="inputTimerMins" min="1" max="59" value="25">
+            </div>
+          </div>
+
+          <button class="btn-submit-action" id="btnStartCustomTimer">
+            <span id="btnStartTimerText">Iniciar Pomodoro nos Cartões</span>
+          </button>
+        </div>
+
+        <!-- ABA 3: ALARME PONTUAL -->
+        <div class="tab-pane" id="paneDateTime">
+          <div class="input-box">
+            <label id="chooseDateTimeLabel">Escolha a Data e o Horário</label>
+            <input type="datetime-local" class="custom-input" id="inputAlarmDateTime">
+          </div>
+          <div class="input-box">
+            <label id="alarmTitleLabel">Mensagem do Lembrete</label>
+            <input type="text" class="custom-input" id="inputAlarmTitle" placeholder="Ex: Reunião de equipe, tomar remédio...">
+          </div>
+          <button class="btn-submit-action" id="btnAddAlarm">
+            <span id="btnScheduleAlarmText">Agendar Alarme</span>
+          </button>
+          <div class="form-divider"><span id="scheduledAlarmsTitle">Alarmes Agendados</span></div>
+          <div class="alarms-list" id="alarmsList"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- POPUP DE DISPARO DO ALARME -->
+  <div class="alarm-popup-overlay" id="alarmPopupOverlay">
+    <div class="alarm-popup-card">
+      <div class="alarm-bell-anim">🔔</div>
+      <h3 class="alarm-popup-title" id="alarmPopupTitle">Hora do Lembrete!</h3>
+      <p class="alarm-popup-desc" id="alarmPopupDesc">O tempo programado chegou.</p>
+      <div class="alarm-popup-actions">
+        <button class="btn-snooze" id="btnSnooze">Adiar 5 min</button>
+        <button class="btn-dismiss" id="btnDismiss">Dispensar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backdrop do Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- GAVETA LATERAL DE CONFIGURAÇÕES (SETTINGS) -->
+  <aside class="settings-drawer" id="settingsDrawer">
+    <div class="drawer-header">
+      <h2 class="drawer-title" id="settingsTitle">Configurações</h2>
+      <button class="btn-close-drawer" id="btnCloseDrawer">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <!-- Idioma -->
+      <div class="setting-row">
+        <span class="setting-label" id="languageLabel">Idioma / Language</span>
+        <div class="segmented-ctrl">
+          <button class="segmented-opt active" id="btnLangPT">PT-BR</button>
+          <button class="segmented-opt" id="btnLangEN">EN</button>
+        </div>
+      </div>
+
+      <!-- Formato de Hora -->
+      <div class="setting-row">
+        <span class="setting-label" id="formatLabel">Formato</span>
+        <div class="segmented-ctrl">
+          <button class="segmented-opt active" id="btnFmt24">24H</button>
+          <button class="segmented-opt" id="btnFmt12">12H</button>
+        </div>
+      </div>
+
+      <!-- Segundos -->
+      <div class="setting-row">
+        <span class="setting-label" id="secondLabel">Segundos</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchSecond" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Data e Ano -->
+      <div class="setting-row">
+        <span class="setting-label" id="dateLabel">Data e Ano</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchDate">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Clima -->
+      <div class="setting-row">
+        <span class="setting-label" id="weatherLabel">Widget de Clima</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchWeather" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Outras Cidades (World Clock) -->
+      <div class="setting-row">
+        <span class="setting-label" id="worldClockLabel">Outras Cidades (World Clock)</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchWorldClock" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Foco do Dia -->
+      <div class="setting-row">
+        <span class="setting-label" id="focusLabel">Foco do Dia (Meta)</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchFocus" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Ocultar com Mouse Parado (Auto-Hide Idle) -->
+      <div class="setting-row">
+        <span class="setting-label" id="autoHideLabel">Ocultar ao Parar Mouse</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchAutoHideIdle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Manter Tela Acesa (3 modos: Desligado | Nativo | Vídeo) -->
+      <div class="setting-row setting-row-stack">
+        <span class="setting-label" id="wakeLockLabel">Manter Tela Acesa</span>
+        <div class="segmented-ctrl segmented-ctrl-full" id="wakeModeCtrl">
+          <button type="button" class="segmented-opt" id="btnWakeModeOff" data-wake-mode="off">Desligado</button>
+          <button type="button" class="segmented-opt active" id="btnWakeModeNative" data-wake-mode="native">Nativo</button>
+          <button type="button" class="segmented-opt" id="btnWakeModeVideo" data-wake-mode="video">Vídeo</button>
+        </div>
+      </div>
+
+      <!-- Anti-Burn-in (OLED) -->
+      <div class="setting-row">
+        <span class="setting-label" id="burnInLabel">Proteção Anti-Burn-In</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="switchBurnIn" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <div class="drawer-divider"></div>
+
+      <!-- Clock Templates -->
+      <div class="templates-section">
+        <span class="section-title" id="clockTemplateTitle">Temas do Relógio</span>
+        <div class="templates-list">
+          <div class="template-item active" data-theme="pure-dark">
+            <div class="template-preview pure-dark"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNamePureDark">Pure Dark</span>
+          </div>
+          <div class="template-item" data-theme="dark">
+            <div class="template-preview dark"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNameDark">Dark</span>
+          </div>
+          <div class="template-item" data-theme="light">
+            <div class="template-preview light"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNameLight">Light</span>
+          </div>
+          <div class="template-item" data-theme="green">
+            <div class="template-preview green"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNameGreen">Green</span>
+          </div>
+          <div class="template-item" data-theme="blue">
+            <div class="template-preview blue"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNameBlue">Blue</span>
+          </div>
+          <div class="template-item" data-theme="red">
+            <div class="template-preview red"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNameRed">Red</span>
+          </div>
+          <div class="template-item" data-theme="orange">
+            <div class="template-preview orange"><span>2 4 : 0 0 : 0 0</span></div>
+            <span class="template-name" id="tmplNameOrange">Orange</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast-msg" id="toast"></div>
+  <!-- Aplicação Workstation Pro Flip Clock -->
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
