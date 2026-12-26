@@ -1,0 +1,18 @@
+# Segredos e ambiente local
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# Backups, logs e temporarios
+*.log
+*.bak
+*.bkp*
+*.zip
+
+# SO e editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+node_modules/

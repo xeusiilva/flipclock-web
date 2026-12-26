@@ -1,22 +1,78 @@
-# Flip Clock Online — Workstation Pro
+<div align="center">
 
-Relógio flip 3D focado em produtividade, 100% no navegador, instalável como **PWA** e com suporte offline.
+<img src="og-image.png" alt="Flip Clock — Workstation Pro" width="100%" />
 
-**Acesse ao vivo:** [https://xeusiilva.github.io/flipclock-web/](https://xeusiilva.github.io/flipclock-web/)
+# ⏱️ Flip Clock — Workstation Pro (Web & PWA)
 
-![Flip Clock Online — Workstation Pro](./og-image.png)
+**Relógio flip 3D, Pomodoro, Deadline, Alarmes e Sons de Foco direto no navegador — instalável como PWA.**
 
-## Recursos
+Versão pública standalone do **Flip Clock Workstation Pro** (publicada via GitHub Pages): interface bilíngue (PT-BR / EN), execução **local-first**, suporte offline e proteção OLED.
 
-- **Relógio Flip 3D** com temas (`Dark`, `Light`, `Green`, `Blue`, `Red`, `Orange`), formato 12h/24h e proteção OLED.
-- **Pomodoro & Deadline** com persistência local e alertas sonoros configuráveis.
-- **Alarmes / Lembretes** com disparo e soneca de 5 minutos.
-- **Sons de Foco** (mixer offline via Web Audio API).
-- **World Clock** e **Clima em tempo real** (Open-Meteo).
-- **Picture-in-Picture (PiP)**, modo Zen e opções para manter a tela ligada (Wake Lock).
-- **PWA Offline** (Service Worker `Stale-While-Revalidate` + `manifest.webmanifest`).
-- **Idiomas:** PT-BR / EN.
+[![Ao Vivo](https://img.shields.io/badge/ao%20vivo-GitHub%20Pages-22c55e)](https://xeusiilva.github.io/flipclock-web/)
+[![PWA](https://img.shields.io/badge/PWA-instal%C3%A1vel%20offline-3b82f6)](#como-instalar-pwa)
+[![UI](https://img.shields.io/badge/UI-HTML%20%2B%20CSS%20%2B%20JS-0078D4)](#recursos)
+[![Local-First](https://img.shields.io/badge/execu%C3%A7%C3%A3o-local--first-2FBF9B)](#privacidade-e-white-label)
+[![Idiomas](https://img.shields.io/badge/idiomas-PT--BR%20%7C%20EN-8E8AEA)](#destaques)
 
-## Como instalar (PWA)
+**Português (BR)** · [English](README.en.md)
 
-Abra [xeusiilva.github.io/flipclock-web](https://xeusiilva.github.io/flipclock-web/) no Chrome, Edge ou Safari e clique em **Instalar aplicativo** / **Adicionar à tela de início**.
+</div>
+
+---
+
+## ✨ Destaques
+- **Flip 3D mecânico no navegador:** zero dependências pesadas, zero build step e carregamento instantâneo.
+- **3 modos integrados nos cartões:** Relógio (`HH:MM:SS`), Pomodoro (`MM:SS`) e Deadline (`DD:HH:MM`) com atalhos `1`, `2` e `3`.
+- **Mixer de Sons de Foco offline:** 5 canais sintetizados via Web Audio API sem arquivos MP3 externos.
+- **PWA Offline:** `manifest.webmanifest` + Service Worker (`Stale-While-Revalidate`) para abrir instantaneamente mesmo sem internet.
+
+## 🚀 Diferenciais
+- **Alarmes com soneca (`5 min`):** múltiplos lembretes com disparo sonoro e persistência em `localStorage`.
+- **Badge de Deadline em tempo real:** contagem regressiva discreta na tela principal que pulsa em vermelho quando faltam ≤ 60 minutos.
+- **Foco sem poluição visual:** menu superior e dock inferior ocultam juntos na inatividade e retornam sincronizados ao mover o mouse.
+- **Proteção OLED + Wake Lock:** deslocamento sutil anti-burn-in e seletor de 3 modos para manter a tela ligada.
+- **Experiência bilíngue instantânea:** alternância PT-BR (`24H`) e EN (`12H AM/PM`) com persistência local.
+
+## 🧩 Recursos
+| Grupo | Capacidades |
+| --- | --- |
+| **Modos de Visor** | Relógio · Pomodoro (play/pause no cartão) · Deadline com presets e cancelamento |
+| **Áudio Ambiente** | Chuva (`rain`) · Lareira (`fire`) · Ondas (`waves`) · Café (`cafe`) · Ruído Marrom (`brown`) |
+| **Produtividade** | Foco do Dia · Alarmes com soneca (`5 min`) · Picture-in-Picture · Modo Noturno (dimmer) |
+| **Widgets Globais** | World Clock (até 2 cidades, 66 fusos IANA) · Clima opcional (Open-Meteo) · Data |
+| **Visibilidade & Temas** | Popover do olho + Modo Zen · 7 temas (`pure-dark`, `dark`, `light`, `green`, `blue`, `red`, `orange`) |
+
+## ⚡ Início rápido
+1. **Abrir ao vivo** → acesse [xeusiilva.github.io/flipclock-web](https://xeusiilva.github.io/flipclock-web/).
+2. **Escolher o modo** → use o dock inferior ou as teclas `1` (Relógio), `2` (Pomodoro) e `3` (Deadline).
+3. **Personalizar** → clique na engrenagem para trocar tema, idioma (PT-BR / EN), formato `12H/24H`, clima e Wake Lock.
+
+## 📲 Como instalar (PWA)
+- **Chrome / Edge (Desktop e Android):** abra a URL e clique em **Instalar aplicativo** na barra de endereços ou menu.
+- **Safari (iOS / iPadOS):** toque em **Compartilhar → Adicionar à Tela de Início**.
+
+## 📁 Estrutura do repositório
+| Caminho | Função |
+| --- | --- |
+| `index.html` | Markup completo da interface com tags SEO, Open Graph e registro do Service Worker |
+| `style.css` | Estilos dos cartões 3D, 7 temas, dock, modais e responsividade |
+| `app.js` | Motor do relógio, Pomodoro, Deadline, Alarmes, Web Audio mixer, World Clock e i18n |
+| `sw.js` | Service Worker (`Stale-While-Revalidate`) com pre-cache offline |
+| `manifest.webmanifest` | Manifesto PWA (`standalone`, cores e ícones) |
+| `favicon.svg` / `icon-*.png` / `og-image.png` | Identidade visual, ícones PWA (`192/512`) e preview social (`1200×630`) |
+| `SECURITY.md` | Política de privacidade e escopo white-label deste repositório público |
+
+## 🔒 Privacidade e White-Label
+- Execução **local-first**, sem telemetria, sem contas e sem envio de preferências para servidores externos (tudo fica no `localStorage`).
+- As únicas requisições externas opcionais da interface são **Google Fonts** (tipografia) e **Open-Meteo** (clima em tempo real, quando o widget está ativado; nunca cacheado pelo Service Worker).
+- Este repositório contém **apenas assets estáticos públicos e sanitizados**, sem dados operacionais, scripts internos ou código de host desktop.
+
+## 🛠️ Solução de problemas
+| Problema | O que fazer |
+| --- | --- |
+| Versão antiga presa no cache após atualização | Recarregue com `Ctrl+Shift+R` (ou limpe os dados do site para atualizar o `sw.js`). |
+| Clima não atualiza | Verifique acesso à API pública `api.open-meteo.com` ou oculte o widget pelo ícone do olho. |
+| Tela apaga mesmo com Wake Lock ativo | Troque o modo de tela ligada (API Nativa / Vídeo em Loop) nas opções do cabeçalho. |
+
+## Segurança
+- Regras de privacidade e reporte em [SECURITY.md](SECURITY.md).

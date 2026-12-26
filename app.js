@@ -2160,8 +2160,16 @@
         if (!t[key]) return;
         appTooltip.textContent = t[key];
         const rect = el.getBoundingClientRect();
-        appTooltip.style.left = `${rect.left + rect.width / 2}px`;
-        appTooltip.style.top = `${rect.bottom + 10}px`;
+        const tipRect = appTooltip.getBoundingClientRect();
+        const margin = 12;
+        let left = rect.left + (rect.width / 2) - (tipRect.width / 2);
+        left = Math.max(margin, Math.min(left, window.innerWidth - tipRect.width - margin));
+        let top = rect.bottom + 10;
+        if (top + tipRect.height + margin > window.innerHeight) {
+          top = Math.max(margin, rect.top - tipRect.height - 10);
+        }
+        appTooltip.style.left = `${Math.round(left)}px`;
+        appTooltip.style.top = `${Math.round(top)}px`;
         appTooltip.classList.add('show');
       });
       el.addEventListener('mouseleave', () => appTooltip.classList.remove('show'));

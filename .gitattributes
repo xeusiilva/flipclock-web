@@ -1,0 +1,17 @@
+* text=auto
+
+# Web, PWA e documentacao
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.webmanifest text eol=lf
+*.json text eol=lf
+*.svg text eol=lf
+*.md text eol=lf
+
+# Binarios
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary

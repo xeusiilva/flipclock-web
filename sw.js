@@ -1,5 +1,5 @@
 /* Flip Clock Online — Workstation Pro | Service Worker (Stale-While-Revalidate) */
-const CACHE_NAME = 'flipclock-web-v1';
+const CACHE_NAME = 'flipclock-web-v2';
 
 const PRECACHE_ASSETS = [
   './',

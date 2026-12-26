@@ -634,7 +634,14 @@
       opacity: 0;
       transform: translateY(4px);
       transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
       white-space: nowrap;
+    }
+    @media (max-width: 520px) {
+      .custom-tooltip {
+        white-space: normal;
+      }
     }
     .custom-tooltip.show {
       opacity: 1;
