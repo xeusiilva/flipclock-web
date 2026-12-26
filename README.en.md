@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="og-image.png" alt="Flip Clock — Workstation Pro" width="100%" />
+<img src="banner_en.png" alt="Flip Clock — Workstation Pro" width="100%" />
 
 # ⏱️ Flip Clock — Workstation Pro (Web & PWA)
 
