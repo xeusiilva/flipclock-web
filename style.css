@@ -11,6 +11,12 @@
       --hinge-color: #000000;
       --dot-color: #52525b;
       --glow-shadow: none;
+      --chassis-bg: linear-gradient(180deg, #252830 0%, #17191f 55%, #111318 100%);
+      --chassis-border: rgba(255, 255, 255, 0.14);
+      --chassis-shadow: 0 28px 70px rgba(0, 0, 0, 0.85), 0 10px 28px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -2px 0 rgba(0, 0, 0, 0.6);
+      --housing-bg: linear-gradient(180deg, #0b0c10 0%, #121419 50%, #090a0d 100%);
+      --housing-border: rgba(255, 255, 255, 0.08);
+      --pin-bg: linear-gradient(180deg, #4b505c 0%, #262930 60%, #14161b 100%);
       
       --ui-text: #f8fafc;
       --ui-muted: #94a3b8;
@@ -35,11 +41,11 @@
     /* --- TEMAS (CLOCK TEMPLATES) --- */
     body[data-theme="pure-dark"] {
       --bg-color: #000000;
-      --card-gradient-top: linear-gradient(180deg, #1d1e24 0%, #141519 100%);
-      --card-gradient-bottom: linear-gradient(180deg, #141519 0%, #0c0d10 100%);
-      --card-text: #d4d4d8;
-      --hinge-color: #000000;
-      --dot-color: #3f3f46;
+      --card-gradient-top: linear-gradient(180deg, #22252c 0%, #17191f 100%);
+      --card-gradient-bottom: linear-gradient(180deg, #16181e 0%, #0e1014 100%);
+      --card-text: #eaedf2;
+      --hinge-color: #090a0d;
+      --dot-color: #5a606d;
       --glow-shadow: none;
       --sidebar-bg: #101114;
       --modal-bg: #121317;
@@ -68,6 +74,12 @@
       --hinge-color: #cbd5e1;
       --dot-color: #94a3b8;
       --glow-shadow: none;
+      --chassis-bg: linear-gradient(180deg, #e9edf3 0%, #dce2ea 55%, #d2d9e4 100%);
+      --chassis-border: rgba(15, 23, 42, 0.12);
+      --chassis-shadow: 0 24px 60px rgba(15, 23, 42, 0.14), 0 8px 20px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -2px 0 rgba(15, 23, 42, 0.08);
+      --housing-bg: linear-gradient(180deg, #cbd5e1 0%, #dde3ec 50%, #c4cedb 100%);
+      --housing-border: rgba(15, 23, 42, 0.14);
+      --pin-bg: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
       --ui-text: #0f172a;
       --ui-muted: #64748b;
       --ui-border: rgba(0, 0, 0, 0.08);
@@ -717,14 +729,72 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(6px, 1.4vw, 18px);
+      gap: clamp(8px, 1.3vw, 18px);
+      padding: clamp(10px, 1.7vw, 22px) clamp(12px, 1.9vw, 24px);
+      border-radius: clamp(16px, 2.3vw, 26px);
+      background: var(--chassis-bg);
+      border: 1.5px solid var(--chassis-border);
+      box-shadow: var(--chassis-shadow);
       position: relative;
     }
 
     .time-group {
       display: flex;
-      gap: clamp(4px, 0.8vw, 10px);
+      gap: 0;
+      padding: clamp(3px, 0.45vw, 6px);
+      border-radius: calc(var(--card-radius) + 5px);
+      background: var(--housing-bg);
+      border: 1px solid var(--housing-border);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.06);
       position: relative;
+    }
+
+    /* Dobradiças laterais mecânicas (estilo chassi do banner) */
+    .time-group::before,
+    .time-group::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: clamp(4px, 0.5vw, 7px);
+      height: clamp(22px, 3vw, 40px);
+      background: var(--pin-bg);
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      border-radius: 3px;
+      z-index: 35;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .time-group::before { left: clamp(-2px, -0.25vw, -3px); }
+    .time-group::after { right: clamp(-2px, -0.25vw, -3px); }
+
+    /* Une os 2 dígitos dentro de cada cartucho como uma única placa */
+    .time-group .flip-card {
+      box-shadow: none;
+    }
+    #card-c1, #card-c3, #card-c5 {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    #card-c2, #card-c4, #card-c6 {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    .time-group .flip-card::before,
+    .time-group .flip-card::after {
+      display: none;
+    }
+    #card-c1 .card-half, #card-c3 .card-half, #card-c5 .card-half {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    #card-c2 .card-half, #card-c4 .card-half, #card-c6 .card-half {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    /* Ajuste do badge AM/PM acima do chassi */
+    .ampm-badge {
+      top: clamp(-46px, -4.2vw, -36px);
+      right: 4px;
     }
 
     .colon-separator {
@@ -732,17 +802,17 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: clamp(12px, 2.5vw, 30px);
-      width: var(--colon-w);
+      gap: clamp(14px, 2.4vw, 32px);
+      width: clamp(8px, 1.4vw, 20px);
       height: var(--card-h);
     }
 
     .colon-dot {
-      width: clamp(6px, 1.1vw, 13px);
-      height: clamp(6px, 1.1vw, 13px);
+      width: clamp(6px, 1vw, 12px);
+      height: clamp(6px, 1vw, 12px);
       background: var(--dot-color);
       border-radius: 50%;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.1);
       transition: background-color 0.4s ease;
     }
 
