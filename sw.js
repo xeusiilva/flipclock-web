@@ -1,4 +1,4 @@
-/* Flip Clock Online — Workstation Pro | Service Worker (Stale-While-Revalidate) */
+/* Flip Clock Online — Workstation Pro | Service Worker (Network-First HTML / SWR assets) */
 const CACHE_NAME = 'flipclock-web-v12';
 
 const PRECACHE_ASSETS = [
@@ -62,6 +62,26 @@ self.addEventListener('fetch', (event) => {
   const isSameOrigin = url.origin === self.location.origin;
   const isGoogleFont = FONT_HOSTS.has(url.hostname);
   if (!isSameOrigin && !isGoogleFont) return;
+
+  // Navegação HTML: network-first para refletir novos deploys na primeira abertura
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      caches.open(CACHE_NAME).then(async (cache) => {
+        try {
+          const networkResponse = await fetch(request, { cache: 'no-cache' });
+          if (networkResponse && networkResponse.ok) {
+            cache.put(request, networkResponse.clone()).catch(() => {});
+            cache.put('./index.html', networkResponse.clone()).catch(() => {});
+            return networkResponse;
+          }
+        } catch {}
+        return (await cache.match(request))
+          || (await cache.match('./index.html'))
+          || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
+      })
+    );
+    return;
+  }
 
   event.respondWith(
     caches.open(CACHE_NAME).then(async (cache) => {
