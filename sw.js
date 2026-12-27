@@ -30,7 +30,7 @@ const FONT_HOSTS = new Set([
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -63,20 +63,24 @@ self.addEventListener('fetch', (event) => {
   const isGoogleFont = FONT_HOSTS.has(url.hostname);
   if (!isSameOrigin && !isGoogleFont) return;
 
-  // Navegação HTML: network-first para refletir novos deploys na primeira abertura
-  if (request.mode === 'navigate') {
+  // Navegação HTML e código core (JS/CSS): network-first para manter versões sincronizadas pós-deploy
+  const isCoreAsset = request.mode === 'navigate'
+    || (isSameOrigin && (request.destination === 'script' || request.destination === 'style'));
+  if (isCoreAsset) {
     event.respondWith(
       caches.open(CACHE_NAME).then(async (cache) => {
         try {
           const networkResponse = await fetch(request, { cache: 'no-cache' });
           if (networkResponse && networkResponse.ok) {
             cache.put(request, networkResponse.clone()).catch(() => {});
-            cache.put('./index.html', networkResponse.clone()).catch(() => {});
+            if (request.mode === 'navigate') {
+              cache.put('./index.html', networkResponse.clone()).catch(() => {});
+            }
             return networkResponse;
           }
         } catch {}
         return (await cache.match(request))
-          || (await cache.match('./index.html'))
+          || (request.mode === 'navigate' ? await cache.match('./index.html') : null)
           || new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
       })
     );
