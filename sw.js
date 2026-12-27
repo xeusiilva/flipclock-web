@@ -4,18 +4,18 @@ const CACHE_NAME = 'flipclock-web-v12';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
-  './style.css',
-  './i18n.js',
-  './app.js',
-  './audio.js',
-  './world-clock.js',
-  './wake-lock.js',
-  './scenes.js',
-  './stats.js',
-  './favicon.svg',
+  './css/style.css',
+  './js/i18n.js',
+  './js/app.js',
+  './js/audio.js',
+  './js/world-clock.js',
+  './js/wake-lock.js',
+  './js/scenes.js',
+  './js/stats.js',
+  './assets/favicon.svg',
   './manifest.webmanifest',
-  './icon-192.png',
-  './icon-512.png'
+  './assets/icon-192.png',
+  './assets/icon-512.png'
 ];
 
 const BYPASS_HOSTS = new Set([

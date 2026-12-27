@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="banner_en.png" alt="Flip Clock — Workstation Pro" width="100%" />
+<img src="assets/banner_en.png" alt="Flip Clock — Workstation Pro" width="100%" />
 
 # ⏱️ Flip Clock — Workstation Pro (Web & PWA)
 
@@ -55,11 +55,12 @@ Public standalone build of **Flip Clock Workstation Pro** (hosted on GitHub Page
 | Path | Purpose |
 | --- | --- |
 | `index.html` | Full UI markup with SEO, Open Graph tags, and Service Worker registration |
-| `style.css` | 3D flip card styles, 7 themes, dock, modals, and responsive layout |
-| `app.js` | Clock, Pomodoro, Deadline, Alarms, Web Audio mixer, World Clock, and i18n engine |
-| `sw.js` | Service Worker (`Stale-While-Revalidate`) with offline precache |
+| `sw.js` | Service Worker (`Network-First` HTML/JS/CSS + `SWR` other assets) with offline precache |
 | `manifest.webmanifest` | PWA manifest (`standalone`, theme colors, and icons) |
-| `favicon.svg` / `icon-*.png` / `og-image.png` | Visual identity, PWA icons (`192/512`), and social preview (`1200×630`) |
+| `css/` | `style.css` — 3D flip card styles, themes, dock, modals, and responsive layout |
+| `js/` | Modular classic scripts (`i18n.js`, `app.js`, `audio.js`, `world-clock.js`, `wake-lock.js`, `scenes.js`, `stats.js`) |
+| `assets/` | Visual identity (`favicon.svg`, `icon-192.png`, `icon-512.png`, `banner_*.png`, `og-image.png`) |
+| `docs/` | `CHANGELOG_HISTORICO.md` — consolidated delivery and decision history |
 | `SECURITY.md` | Privacy policy and white-label scope for this public repository |
 
 ## 🔒 Privacy & White-Label
@@ -75,5 +76,5 @@ Public standalone build of **Flip Clock Workstation Pro** (hosted on GitHub Page
 | Screen turns off with Wake Lock enabled | Switch keep-awake mode (Native API / Loop Video) from the header control. |
 
 ## Changelog & Security
-- Consolidated history in [CHANGELOG_HISTORICO.md](CHANGELOG_HISTORICO.md) (PT-BR) and [closed Issues](../../issues?q=is%3Aissue+is%3Aclosed).
+- Consolidated history in [docs/CHANGELOG_HISTORICO.md](docs/CHANGELOG_HISTORICO.md) (PT-BR) and [closed Issues](../../issues?q=is%3Aissue+is%3Aclosed).
 - Privacy policy and reporting instructions in [SECURITY.md](SECURITY.md).

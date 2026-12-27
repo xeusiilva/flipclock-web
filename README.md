@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="banner_br.png" alt="Flip Clock — Workstation Pro" width="100%" />
+<img src="assets/banner_br.png" alt="Flip Clock — Workstation Pro" width="100%" />
 
 # ⏱️ Flip Clock — Workstation Pro (Web & PWA)
 
@@ -55,11 +55,12 @@ Versão pública standalone do **Flip Clock Workstation Pro** (publicada via Git
 | Caminho | Função |
 | --- | --- |
 | `index.html` | Markup completo da interface com tags SEO, Open Graph e registro do Service Worker |
-| `style.css` | Estilos dos cartões 3D, 7 temas, dock, modais e responsividade |
-| `app.js` | Motor do relógio, Pomodoro, Deadline, Alarmes, Web Audio mixer, World Clock e i18n |
-| `sw.js` | Service Worker (`Stale-While-Revalidate`) com pre-cache offline |
+| `sw.js` | Service Worker (`Network-First` HTML/JS/CSS + `SWR` demais assets) com pre-cache offline |
 | `manifest.webmanifest` | Manifesto PWA (`standalone`, cores e ícones) |
-| `favicon.svg` / `icon-*.png` / `og-image.png` | Identidade visual, ícones PWA (`192/512`) e preview social (`1200×630`) |
+| `css/` | `style.css` — estilos dos cartões 3D, temas, dock, modais e responsividade |
+| `js/` | Scripts clássicos modulares (`i18n.js`, `app.js`, `audio.js`, `world-clock.js`, `wake-lock.js`, `scenes.js`, `stats.js`) |
+| `assets/` | Identidade visual (`favicon.svg`, `icon-192.png`, `icon-512.png`, `banner_*.png`, `og-image.png`) |
+| `docs/` | `CHANGELOG_HISTORICO.md` — histórico consolidado de entregas e decisões |
 | `SECURITY.md` | Política de privacidade e escopo white-label deste repositório público |
 
 ## 🔒 Privacidade e White-Label
@@ -75,5 +76,5 @@ Versão pública standalone do **Flip Clock Workstation Pro** (publicada via Git
 | Tela apaga mesmo com Wake Lock ativo | Troque o modo de tela ligada (API Nativa / Vídeo em Loop) nas opções do cabeçalho. |
 
 ## Histórico & Segurança
-- Histórico consolidado em [CHANGELOG_HISTORICO.md](CHANGELOG_HISTORICO.md) e [Issues fechadas](../../issues?q=is%3Aissue+is%3Aclosed).
+- Histórico consolidado em [docs/CHANGELOG_HISTORICO.md](docs/CHANGELOG_HISTORICO.md) e [Issues fechadas](../../issues?q=is%3Aissue+is%3Aclosed).
 - Regras de privacidade e reporte em [SECURITY.md](SECURITY.md).
