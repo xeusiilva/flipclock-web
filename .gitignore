@@ -11,6 +11,13 @@
 *.bkp*
 *.zip
 
+# Governanca interna de IA e Reversa
+.agents/
+.cursor/
+.claude/
+.reversa/
+_reversa_*/
+
 # SO e editores
 Thumbs.db
 Desktop.ini
