@@ -375,6 +375,10 @@
           <span>🔄</span>
           <span id="pomoResetText">Reiniciar</span>
         </button>
+        <button type="button" class="btn-pomodoro-sub btn-pomodoro-stats" id="btnPomodoroStats" data-tooltip-key="tooltipStats" aria-haspopup="dialog" aria-controls="statsModalOverlay">
+          <span>📊</span>
+          <span id="btnPomodoroStatsText">Estatísticas</span>
+        </button>
       </div>
       <div class="pomodoro-presets">
         <button class="pomo-pill active" data-mins="25">🍅 25 min</button>
@@ -443,6 +447,10 @@
         <span>+</span>
         <span id="btnSaveCurrentSceneText">Salvar estado atual</span>
         <span class="scenes-count-hint" id="scenesCountHint">0/3</span>
+      </button>
+      <button type="button" class="btn-scenes-stats" id="btnScenesOpenStats" aria-haspopup="dialog" aria-controls="statsModalOverlay">
+        <span>📊</span>
+        <span id="btnScenesOpenStatsText">Ver estatísticas &amp; timeline</span>
       </button>
     </div>
   </div>
@@ -822,6 +830,42 @@
 
     </div>
   </aside>
+
+  <!-- MODAL DE ESTATÍSTICAS & TIMELINE PRIVADA OFFLINE (ONDA C — flip_focus_stats) -->
+  <div class="stats-modal-overlay" id="statsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="statsModalTitle">
+    <div class="stats-modal-card">
+      <div class="stats-modal-header">
+        <div class="stats-modal-heading">
+          <h2 class="stats-modal-title" id="statsModalTitle">📊 Estatísticas &amp; Timeline</h2>
+          <span class="stats-modal-privacy" id="statsModalPrivacy">100% local e offline</span>
+        </div>
+        <button type="button" class="btn-close-modal" id="btnCloseStatsModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="stats-modal-body">
+        <div class="stats-col-left">
+          <div class="stats-kpis" id="statsKpis"></div>
+          <div class="stats-section-head">
+            <span class="stats-section-title" id="statsWeekTitle">Últimos 7 dias</span>
+          </div>
+          <div class="stats-bars" id="statsWeekBars" role="img" aria-label="Minutos focados nos últimos 7 dias"></div>
+        </div>
+        <div class="stats-col-right">
+          <div class="stats-section-head">
+            <span class="stats-section-title" id="statsTimelineTitle">Sessões recentes</span>
+          </div>
+          <div class="stats-timeline" id="statsTimelineList"></div>
+          <div class="stats-empty" id="statsEmptyState"></div>
+        </div>
+      </div>
+      <div class="stats-modal-footer">
+        <div class="stats-actions">
+          <button type="button" class="btn-stats-action" id="btnExportStatsJson">⬇ JSON</button>
+          <button type="button" class="btn-stats-action" id="btnExportStatsCsv">⬇ CSV</button>
+          <button type="button" class="btn-stats-action danger" id="btnClearStats">Limpar tudo</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div class="toast-msg" id="toast"></div>
