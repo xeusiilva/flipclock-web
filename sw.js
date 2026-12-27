@@ -1,11 +1,17 @@
 /* Flip Clock Online — Workstation Pro | Service Worker (Stale-While-Revalidate) */
-const CACHE_NAME = 'flipclock-web-v9';
+const CACHE_NAME = 'flipclock-web-v12';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './style.css',
+  './i18n.js',
   './app.js',
+  './audio.js',
+  './world-clock.js',
+  './wake-lock.js',
+  './scenes.js',
+  './stats.js',
   './favicon.svg',
   './manifest.webmanifest',
   './icon-192.png',

@@ -284,6 +284,7 @@
     </div>
 
     <div class="clock-display" id="clockDisplay">
+      <div class="clock-digits-row">
       
       <!-- GRUPO 1: HORAS ou DIAS -->
       <div class="time-group" id="groupHours">
@@ -362,6 +363,17 @@
         </div>
       </div>
 
+      </div>
+
+      <!-- Data & Clima integrados ao chassi do relógio (sempre visíveis quando ativados) -->
+      <div class="clock-meta-row" id="clockMetaRow">
+        <div class="date-display" id="dateDisplay">Carregando data...</div>
+        <div class="weather-badge" id="weatherBadge" data-tooltip-key="tooltipWeather">
+          <span id="weatherIcon">⛅</span>
+          <span id="weatherText">Carregando clima...</span>
+        </div>
+      </div>
+
     </div>
 
     <!-- Controles Flutuantes do Modo Pomodoro (Exibido apenas em Modo Pomodoro) -->
@@ -388,17 +400,8 @@
       </div>
     </div>
 
-    <!-- Linha de Informações: Data & Clima -->
+    <!-- Badge de Deadline Ativa na Tela Principal -->
     <div class="info-row">
-      <div class="date-display" id="dateDisplay">Carregando data...</div>
-      
-      <!-- Widget de Clima -->
-      <div class="weather-badge" id="weatherBadge" data-tooltip-key="tooltipWeather">
-        <span id="weatherIcon">⛅</span>
-        <span id="weatherText">Carregando clima...</span>
-      </div>
-
-      <!-- Badge de Deadline Ativa na Tela Principal -->
       <div class="deadline-badge" id="deadlineBadge" data-tooltip-key="tooltipDeadlineBadge">
         <span id="deadlineBadgeIcon">⏳</span>
         <span id="deadlineBadgeText">Prazo Ativo</span>
@@ -470,66 +473,34 @@
 
       <!-- Barra de Chips das Cidades Ativas -->
       <div class="map-selected-chips-bar" id="mapSelectedChipsBar">
-        <span class="map-selected-label" id="lblSelectedCities">Ativas (máx 2):</span>
-        <div id="selectedChipsContainer" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+        <div class="map-selected-left">
+          <span class="map-selected-label" id="lblSelectedCities">Ativas (máx 2):</span>
+          <div id="selectedChipsContainer" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+        </div>
+        <span class="world-pair-summary" id="worldPairSummary" aria-live="polite"></span>
       </div>
 
-      <!-- Mapa Mundi SVG Vetorial Escuro Detalhado -->
+      <!-- Mapa Mundi Vetorial Real (Natural Earth 110m, UTF-8 offline) -->
       <div class="map-svg-wrap">
-        <svg class="map-svg" viewBox="0 0 1000 500" fill="none" xmlns="http://www.w3.org/2000/svg" id="worldMapSvg">
-          <!-- Grade de Coordenadas (Meridianos e Paralelos) -->
-          <g stroke="rgba(255, 255, 255, 0.05)" stroke-width="1" stroke-dasharray="4,4">
-            <line x1="0" y1="83" x2="1000" y2="83"/>
-            <line x1="0" y1="167" x2="1000" y2="167"/>
-            <line x1="0" y1="250" x2="1000" y2="250" stroke="rgba(255, 255, 255, 0.12)" stroke-dasharray="none"/>
-            <line x1="0" y1="333" x2="1000" y2="333"/>
-            <line x1="0" y1="417" x2="1000" y2="417"/>
-            <line x1="167" y1="0" x2="167" y2="500"/>
-            <line x1="333" y1="0" x2="333" y2="500"/>
-            <line x1="500" y1="0" x2="500" y2="500" stroke="rgba(255, 255, 255, 0.12)" stroke-dasharray="none"/>
-            <line x1="667" y1="0" x2="667" y2="500"/>
-            <line x1="833" y1="0" x2="833" y2="500"/>
-          </g>
-
-          <!-- Silhuetas dos Continentes com Estilo Slate Escuro -->
-          <g fill="#181b24" stroke="#2a3040" stroke-width="1.2" stroke-linejoin="round">
-            <!-- América do Norte & Groenlândia -->
-            <path d="M120 70 L170 65 L190 90 L160 120 L130 110 Z"/>
-            <path d="M370 35 L440 35 L430 80 L380 90 Z"/>
-            <path d="M180 120 L240 75 L330 75 L360 115 L350 160 L320 180 L290 195 L295 235 L285 240 L280 220 L260 210 L250 250 L220 230 L200 190 L170 160 Z"/>
-            <path d="M220 230 L250 250 L270 270 L285 285 L275 295 L250 275 L220 250 Z"/>
-
-            <!-- América do Sul -->
-            <path d="M275 295 L310 290 L340 310 L370 320 L370 350 L340 400 L310 440 L290 470 L280 470 L290 410 L280 370 L265 330 Z"/>
-
-            <!-- Europa -->
-            <path d="M470 115 L495 105 L490 135 L465 135 Z"/>
-            <path d="M520 60 L570 70 L550 120 L520 110 Z"/>
-            <path d="M450 160 L480 160 L480 190 L450 190 Z"/>
-            <path d="M460 150 L520 130 L550 140 L530 180 L490 190 L460 180 L450 160 Z"/>
-            <path d="M510 170 L530 195 L520 205 L505 185 Z"/>
-
-            <!-- África -->
-            <path d="M460 195 L560 195 L580 230 L610 260 L580 300 L560 360 L520 420 L480 400 L470 330 L430 260 L440 220 Z"/>
-            <path d="M590 350 L610 350 L600 390 L585 390 Z"/>
-
-            <!-- Ásia -->
-            <path d="M550 210 L600 210 L610 260 L570 265 L550 230 Z"/>
-            <path d="M560 60 L890 60 L870 110 L810 140 L700 130 L570 110 Z"/>
-            <path d="M670 210 L730 210 L700 280 L670 250 Z"/>
-            <path d="M710 140 L850 140 L840 220 L780 250 L730 210 Z"/>
-            <path d="M750 230 L790 230 L800 290 L770 290 Z"/>
-            <path d="M860 130 L890 145 L870 180 L850 160 Z"/>
-            <path d="M780 300 L850 300 L880 340 L800 340 Z"/>
-
-            <!-- Oceania -->
-            <path d="M800 360 L920 360 L930 430 L880 440 L820 430 L800 390 Z"/>
-            <path d="M945 425 L965 425 L955 465 L940 465 Z"/>
-          </g>
-
-          <!-- Grupo de Pinos Dinâmicos -->
+        <svg class="map-svg" viewBox="0 20 1000 400" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" id="worldMapSvg" role="img" aria-label="Mapa mundi com fusos horários">
+          <defs>
+            <linearGradient id="worldOceanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--map-ocean-top)"/>
+              <stop offset="100%" stop-color="var(--map-ocean-bottom)"/>
+            </linearGradient>
+            <linearGradient id="worldNightGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--map-night-top)"/>
+              <stop offset="100%" stop-color="var(--map-night-bottom)"/>
+            </linearGradient>
+          </defs>
+          <rect x="0" y="0" width="1000" height="500" fill="url(#worldOceanGrad)"/>
+          <g id="worldGraticule"></g>
+          <path id="worldCountriesPath" class="world-countries-path" d=""/>
+          <path id="worldNightPath" class="world-night-path" d=""/>
+          <path id="worldArcPath" class="world-arc-path" d=""/>
           <g id="mapPinsDynamicGroup"></g>
         </svg>
+        <div class="map-pin-tooltip" id="mapPinTooltip" role="tooltip" aria-hidden="true"></div>
       </div>
 
       <!-- Barra de Busca de Cidades e Países -->
@@ -690,144 +661,190 @@
   <!-- Backdrop do Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
-  <!-- GAVETA LATERAL DE CONFIGURAÇÕES (SETTINGS) -->
-  <aside class="settings-drawer" id="settingsDrawer">
+  <!-- GAVETA LATERAL DE CONFIGURAÇÕES (ESTAÇÃO AGRUPADA — OPÇÃO 1) -->
+  <aside class="settings-drawer" id="settingsDrawer" aria-labelledby="settingsTitle">
     <div class="drawer-header">
-      <h2 class="drawer-title" id="settingsTitle">Configurações</h2>
-      <button class="btn-close-drawer" id="btnCloseDrawer">
-        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      <div class="drawer-header-meta">
+        <span class="drawer-eyebrow" id="settingsEyebrow">FLIPCLOCK · PREFERÊNCIAS</span>
+        <h2 class="drawer-title" id="settingsTitle">Configurações</h2>
+      </div>
+      <button type="button" class="btn-close-drawer" id="btnCloseDrawer" aria-label="Fechar configurações">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
       </button>
     </div>
 
     <div class="drawer-body">
-      <!-- Idioma -->
-      <div class="setting-row">
-        <span class="setting-label" id="languageLabel">Idioma / Language</span>
-        <div class="segmented-ctrl">
-          <button class="segmented-opt active" id="btnLangPT">PT-BR</button>
-          <button class="segmented-opt" id="btnLangEN">EN</button>
+      <!-- Grupo 1: Geral & Tempo -->
+      <section class="drawer-group" aria-labelledby="settingsGroupGeneral">
+        <h3 class="drawer-group-title" id="settingsGroupGeneral">Geral &amp; Tempo</h3>
+        <div class="drawer-card">
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg></span>
+              <span class="setting-label" id="languageLabel">Idioma / Language</span>
+            </span>
+            <div class="segmented-ctrl">
+              <button type="button" class="segmented-opt active" id="btnLangPT">PT-BR</button>
+              <button type="button" class="segmented-opt" id="btnLangEN">EN</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15.5 14"></polyline></svg></span>
+              <span class="setting-label" id="formatLabel">Formato</span>
+            </span>
+            <div class="segmented-ctrl">
+              <button type="button" class="segmented-opt active" id="btnFmt24">24H</button>
+              <button type="button" class="segmented-opt" id="btnFmt12">12H</button>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Formato de Hora -->
-      <div class="setting-row">
-        <span class="setting-label" id="formatLabel">Formato</span>
-        <div class="segmented-ctrl">
-          <button class="segmented-opt active" id="btnFmt24">24H</button>
-          <button class="segmented-opt" id="btnFmt12">12H</button>
+      <!-- Grupo 2: Elementos do Visor -->
+      <section class="drawer-group" aria-labelledby="settingsGroupDisplay">
+        <h3 class="drawer-group-title" id="settingsGroupDisplay">Elementos do Visor</h3>
+        <div class="drawer-card">
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg></span>
+              <span class="setting-label" id="secondLabel">Segundos</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchSecond" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></span>
+              <span class="setting-label" id="dateLabel">Data e Ano</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchDate">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H7a4 4 0 0 1-.5-7.97A5.5 5.5 0 0 1 17 9.5a3.5 3.5 0 0 1 .5 9.5z"></path></svg></span>
+              <span class="setting-label" id="weatherLabel">Widget de Clima</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchWeather" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+              <span class="setting-label" id="worldClockLabel">Outras Cidades (World Clock)</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchWorldClock" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><circle cx="12" cy="12" r="1"></circle></svg></span>
+              <span class="setting-label" id="focusLabel">Foco do Dia (Meta)</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchFocus" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Segundos -->
-      <div class="setting-row">
-        <span class="setting-label" id="secondLabel">Segundos</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchSecond" checked>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
+      <!-- Grupo 3: Tela & Energia -->
+      <section class="drawer-group" aria-labelledby="settingsGroupPower">
+        <h3 class="drawer-group-title" id="settingsGroupPower">Tela &amp; Energia</h3>
+        <div class="drawer-card">
+          <div class="setting-row setting-row-stack">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a3 3 0 0 1 0 6h-1M3 8h15v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM7 2v3M11 2v3M15 2v3"></path></svg></span>
+              <span class="setting-label" id="wakeLockLabel">Manter Tela Acesa</span>
+            </span>
+            <div class="segmented-ctrl segmented-ctrl-full" id="wakeModeCtrl">
+              <button type="button" class="segmented-opt" id="btnWakeModeOff" data-wake-mode="off">Desligado</button>
+              <button type="button" class="segmented-opt active" id="btnWakeModeNative" data-wake-mode="native">Nativo</button>
+              <button type="button" class="segmented-opt" id="btnWakeModeVideo" data-wake-mode="video">Vídeo</button>
+            </div>
+          </div>
 
-      <!-- Data e Ano -->
-      <div class="setting-row">
-        <span class="setting-label" id="dateLabel">Data e Ano</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchDate">
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>
+              <span class="setting-label" id="autoHideLabel">Ocultar ao Parar Mouse</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchAutoHideIdle" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
 
-      <!-- Clima -->
-      <div class="setting-row">
-        <span class="setting-label" id="weatherLabel">Widget de Clima</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchWeather" checked>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <!-- Outras Cidades (World Clock) -->
-      <div class="setting-row">
-        <span class="setting-label" id="worldClockLabel">Outras Cidades (World Clock)</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchWorldClock" checked>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <!-- Foco do Dia -->
-      <div class="setting-row">
-        <span class="setting-label" id="focusLabel">Foco do Dia (Meta)</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchFocus" checked>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <!-- Ocultar com Mouse Parado (Auto-Hide Idle) -->
-      <div class="setting-row">
-        <span class="setting-label" id="autoHideLabel">Ocultar ao Parar Mouse</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchAutoHideIdle" checked>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <!-- Manter Tela Acesa (3 modos: Desligado | Nativo | Vídeo) -->
-      <div class="setting-row setting-row-stack">
-        <span class="setting-label" id="wakeLockLabel">Manter Tela Acesa</span>
-        <div class="segmented-ctrl segmented-ctrl-full" id="wakeModeCtrl">
-          <button type="button" class="segmented-opt" id="btnWakeModeOff" data-wake-mode="off">Desligado</button>
-          <button type="button" class="segmented-opt active" id="btnWakeModeNative" data-wake-mode="native">Nativo</button>
-          <button type="button" class="segmented-opt" id="btnWakeModeVideo" data-wake-mode="video">Vídeo</button>
+          <div class="setting-row">
+            <span class="setting-label-wrap">
+              <span class="setting-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z"></path></svg></span>
+              <span class="setting-label" id="burnInLabel">Proteção Anti-Burn-In</span>
+            </span>
+            <label class="toggle-switch">
+              <input type="checkbox" id="switchBurnIn" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Anti-Burn-in (OLED) -->
-      <div class="setting-row">
-        <span class="setting-label" id="burnInLabel">Proteção Anti-Burn-In</span>
-        <label class="toggle-switch">
-          <input type="checkbox" id="switchBurnIn" checked>
-          <span class="toggle-slider"></span>
-        </label>
-      </div>
-
-      <div class="drawer-divider"></div>
-
-      <!-- Clock Templates -->
-      <div class="templates-section">
-        <span class="section-title" id="clockTemplateTitle">Temas do Relógio</span>
-        <div class="templates-list">
+      <!-- Grupo 4: Aparência & Temas -->
+      <section class="drawer-group templates-section" aria-labelledby="settingsGroupThemes">
+        <div class="drawer-group-head">
+          <h3 class="drawer-group-title" id="settingsGroupThemes">Aparência &amp; Temas</h3>
+          <span class="section-title sr-only-hint" id="clockTemplateTitle">Temas do Relógio</span>
+        </div>
+        <div class="templates-list swatch-grid">
           <div class="template-item active" data-theme="pure-dark">
-            <div class="template-preview pure-dark"><span>2 4 : 0 0 : 0 0</span></div>
+            <div class="template-preview pure-dark"><span>08</span></div>
             <span class="template-name" id="tmplNamePureDark">Pure Dark</span>
           </div>
           <div class="template-item" data-theme="dark">
-            <div class="template-preview dark"><span>2 4 : 0 0 : 0 0</span></div>
+            <div class="template-preview dark"><span>08</span></div>
             <span class="template-name" id="tmplNameDark">Dark</span>
           </div>
           <div class="template-item" data-theme="light">
-            <div class="template-preview light"><span>2 4 : 0 0 : 0 0</span></div>
+            <div class="template-preview light"><span>08</span></div>
             <span class="template-name" id="tmplNameLight">Light</span>
           </div>
           <div class="template-item" data-theme="green">
-            <div class="template-preview green"><span>2 4 : 0 0 : 0 0</span></div>
+            <div class="template-preview green"><span>08</span></div>
             <span class="template-name" id="tmplNameGreen">Green</span>
           </div>
           <div class="template-item" data-theme="blue">
-            <div class="template-preview blue"><span>2 4 : 0 0 : 0 0</span></div>
+            <div class="template-preview blue"><span>08</span></div>
             <span class="template-name" id="tmplNameBlue">Blue</span>
           </div>
           <div class="template-item" data-theme="red">
-            <div class="template-preview red"><span>2 4 : 0 0 : 0 0</span></div>
+            <div class="template-preview red"><span>08</span></div>
             <span class="template-name" id="tmplNameRed">Red</span>
           </div>
-          <div class="template-item" data-theme="orange">
-            <div class="template-preview orange"><span>2 4 : 0 0 : 0 0</span></div>
+          <div class="template-item template-item-wide" data-theme="orange">
+            <div class="template-preview orange"><span>08</span></div>
             <span class="template-name" id="tmplNameOrange">Orange</span>
           </div>
         </div>
-      </div>
+      </section>
+    </div>
 
+    <div class="drawer-footer">
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v11 PWA</span>
+      <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>
 
@@ -869,8 +886,14 @@
 
   <!-- Toast -->
   <div class="toast-msg" id="toast"></div>
-  <!-- Aplicação Workstation Pro Flip Clock -->
+  <!-- Aplicação Workstation Pro Flip Clock (scripts clássicos em ordem) -->
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
+  <script src="audio.js"></script>
+  <script src="world-clock.js"></script>
+  <script src="wake-lock.js"></script>
+  <script src="scenes.js"></script>
+  <script src="stats.js"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
