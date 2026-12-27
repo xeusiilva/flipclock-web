@@ -425,7 +425,27 @@
     <button class="dock-btn" data-mode="deadline" id="dockBtnDeadline">
       <span>📅</span> <span class="dock-lbl-deadline">Deadline</span>
     </button>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <button type="button" class="dock-btn dock-btn-scenes" id="btnScenes" data-tooltip-key="tooltipScenes" aria-haspopup="menu" aria-expanded="false" aria-controls="scenesPopover">
+      <span>✨</span> <span id="dockLblScenes">Cenas</span>
+    </button>
   </nav>
+
+  <!-- POPOVER DE PERFIS / CENAS (ONDA B) -->
+  <div class="scenes-popover" id="scenesPopover" role="menu" aria-labelledby="scenesPopoverTitle">
+    <div class="scenes-popover-header">
+      <span class="scenes-popover-title" id="scenesPopoverTitle">✨ Cenas</span>
+      <span class="scenes-popover-esc" id="scenesPopoverEscLabel">Esc</span>
+    </div>
+    <div class="scenes-list" id="scenesList"></div>
+    <div class="scenes-popover-footer">
+      <button type="button" class="btn-save-scene" id="btnSaveCurrentScene">
+        <span>+</span>
+        <span id="btnSaveCurrentSceneText">Salvar estado atual</span>
+        <span class="scenes-count-hint" id="scenesCountHint">0/3</span>
+      </button>
+    </div>
+  </div>
 
   <!-- MODAL DO WORLD CLOCK COM MINI-MAPA MUNDI SVG REFINADO & BUSCA GLOBAL -->
   <div class="map-modal-overlay" id="mapModalOverlay">

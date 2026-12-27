@@ -114,8 +114,33 @@
         worldClockLabel: 'Outras Cidades (World Clock)',
         dockLabel: 'Mini Dock Inferior',
         autoHideLabel: 'Ocultar ao Parar Mouse',
-        zenModeBtn: 'Modo Zen (Só Relógio)',
+        zenModeBtn: 'Modo Zen (Foco Limpo)',
         zenModeActive: 'Restaurar Elementos',
+        zenToastOn: '✨ Modo Zen ativado',
+        zenToastOff: 'Elementos restaurados',
+        timerExtended: '+5 min adicionado',
+        tooltipScenes: 'Cenas: alternar perfis prontos ou salvos em 1 clique',
+        dockLblScenes: 'Cenas',
+        scenesTitle: '✨ Cenas',
+        scenesEscLabel: 'Esc',
+        scenesPresetsLabel: 'Presets prontos',
+        scenesCustomLabel: 'Personalizadas',
+        sceneFocusName: 'Foco',
+        sceneFocusDesc: 'Pomo 50m · Zen · Chuva 30%',
+        sceneMeetingName: 'Reunião',
+        sceneMeetingDesc: 'Relógio · Silêncio · World',
+        sceneClosingName: 'Fechamento',
+        sceneClosingDesc: 'Deadline · Foco · Data',
+        sceneSaveBtn: 'Salvar estado atual',
+        sceneLimitReached: 'Limite de 3 cenas',
+        sceneSavedToast: 'Cena salva: {name}',
+        sceneAppliedToast: 'Cena: {name}',
+        sceneAppliedKeepPomo: 'Cena: {name} (Pomodoro mantido)',
+        sceneRenamedToast: 'Cena renomeada',
+        sceneRemovedToast: 'Cena removida',
+        sceneRenameLabel: 'Renomear cena',
+        sceneDeleteLabel: 'Remover cena',
+        sceneDefaultCustomName: 'Minha Cena',
         dateLocale: 'pt-BR'
       },
       en: {
@@ -180,8 +205,11 @@
         burnInLabel: 'Anti-Burn-In Protection',
         soundLabel: 'Flip Sound',
         clockTemplateTitle: 'Clock Templates',
-        zenModeBtn: 'Zen Mode (Clock Only)',
+        zenModeBtn: 'Zen Mode (Clean Focus)',
         zenModeActive: 'Restore Elements',
+        zenToastOn: '✨ Zen Mode active',
+        zenToastOff: 'Elements restored',
+        timerExtended: '+5 min added',
 
         // Templates
         tmplPureDark: 'Pure Dark',
@@ -227,6 +255,28 @@
         timerMaxWarning: 'Use at most 99 minutes in Pomodoro mode (MM:SS).',
         pipActivated: 'PiP window activated!',
         pipPopupBlocked: 'Pop-up blocked by browser. Allow pop-ups to use PiP.',
+        tooltipScenes: 'Scenes: switch built-in or saved profiles in 1 click',
+        dockLblScenes: 'Scenes',
+        scenesTitle: '✨ Scenes',
+        scenesEscLabel: 'Esc',
+        scenesPresetsLabel: 'Built-in presets',
+        scenesCustomLabel: 'Custom',
+        sceneFocusName: 'Focus',
+        sceneFocusDesc: 'Pomo 50m · Zen · Rain 30%',
+        sceneMeetingName: 'Meeting',
+        sceneMeetingDesc: 'Clock · Mute · World',
+        sceneClosingName: 'Closing',
+        sceneClosingDesc: 'Deadline · Focus · Date',
+        sceneSaveBtn: 'Save current state',
+        sceneLimitReached: 'Limit of 3 scenes',
+        sceneSavedToast: 'Scene saved: {name}',
+        sceneAppliedToast: 'Scene: {name}',
+        sceneAppliedKeepPomo: 'Scene: {name} (Pomodoro kept)',
+        sceneRenamedToast: 'Scene renamed',
+        sceneRemovedToast: 'Scene removed',
+        sceneRenameLabel: 'Rename scene',
+        sceneDeleteLabel: 'Remove scene',
+        sceneDefaultCustomName: 'My Scene',
         dateLocale: 'en-US'
       }
     };
@@ -349,28 +399,50 @@
       }, 580);
     }
 
+    // Cache de referências DOM do hotpath (OPP-20261226-W01)
+    let clockDom = null;
+    function getClockDom() {
+      if (clockDom && clockDom.clockDisplay) return clockDom;
+      clockDom = {
+        ampmBadge: document.getElementById('ampmBadge'),
+        clockDisplay: document.getElementById('clockDisplay'),
+        urgentBanner: document.getElementById('deadlineUrgentBanner'),
+        groupLabelsRow: document.getElementById('groupLabelsRow'),
+        groupHours: document.getElementById('groupHours'),
+        colon1: document.getElementById('colon1'),
+        groupMinutes: document.getElementById('groupMinutes'),
+        colon2: document.getElementById('colon2'),
+        groupSeconds: document.getElementById('groupSeconds'),
+        pomoWrap: document.getElementById('pomodoroControlsWrap'),
+        deadlineBadge: document.getElementById('deadlineBadge'),
+        deadlineBadgeText: document.getElementById('deadlineBadgeText')
+      };
+      return clockDom;
+    }
+
     // =========================================================
     // LOOP PRINCIPAL DE ATUALIZAÇÃO (3 MODOS)
     // =========================================================
     function updateClock() {
       const now = new Date();
       let d1 = '0', d2 = '0', d3 = '0', d4 = '0', d5 = '0', d6 = '0';
-      const ampmBadge = document.getElementById('ampmBadge');
-      const clockDisplay = document.getElementById('clockDisplay');
-      const urgentBanner = document.getElementById('deadlineUrgentBanner');
-      const groupLabelsRow = document.getElementById('groupLabelsRow');
-      const groupHours = document.getElementById('groupHours');
-      const colon1 = document.getElementById('colon1');
-      const groupMinutes = document.getElementById('groupMinutes');
-      const colon2 = document.getElementById('colon2');
-      const groupSeconds = document.getElementById('groupSeconds');
-      const pomoWrap = document.getElementById('pomodoroControlsWrap');
+      const {
+        ampmBadge,
+        clockDisplay,
+        urgentBanner,
+        groupLabelsRow,
+        groupHours,
+        colon1,
+        groupMinutes,
+        colon2,
+        groupSeconds,
+        pomoWrap
+      } = getClockDom();
 
       // --- MODO 1: RELÓGIO PADRÃO (HH:MM:SS) ---
       if (state.mode === 'clock') {
         urgentBanner.classList.remove('show');
-        clockDisplay.classList.remove('urgent');
-        clockDisplay.classList.remove('pomo-mode');
+        clockDisplay.classList.remove('urgent', 'silent-warn', 'silent-critical', 'pomo-mode');
         groupLabelsRow.style.display = 'none';
         if (pomoWrap) pomoWrap.classList.remove('visible');
 
@@ -440,6 +512,12 @@
         }
 
         const totalSec = Math.max(0, state.pomodoro ? state.pomodoro.remaining : 25 * 60);
+        const isPomoRunning = Boolean(state.pomodoro && state.pomodoro.isRunning && totalSec > 0);
+        const isPomoCritical = isPomoRunning && totalSec <= 60;
+        const isPomoWarn = isPomoRunning && totalSec > 60 && totalSec <= 300;
+        clockDisplay.classList.toggle('silent-critical', isPomoCritical);
+        clockDisplay.classList.toggle('silent-warn', isPomoWarn);
+
         const mins = Math.floor(totalSec / 60);
         const secs = totalSec % 60;
         const mStr = String(mins).padStart(2, '0');
@@ -484,10 +562,13 @@
             d3 = hStr[0]; d4 = hStr[1];
             d5 = mStr[0]; d6 = mStr[1];
 
-            // Alerta Urgente nos últimos 60 minutos
-            if (days === 0 && hours === 0 && minutes <= 60) {
+            // Sinalização silenciosa e alerta urgente: <= 60 min (âmbar) e <= 10 min (pulso suave)
+            if (diffMs <= 60 * 60 * 1000) {
               urgentBanner.classList.add('show');
               clockDisplay.classList.add('urgent');
+              const isDeadlineCritical = diffMs <= 10 * 60 * 1000;
+              clockDisplay.classList.toggle('silent-critical', isDeadlineCritical);
+              clockDisplay.classList.toggle('silent-warn', !isDeadlineCritical);
               if (!state.deadline.warned60m) {
                 state.deadline.warned60m = true;
                 localStorage.setItem('flip_deadline', JSON.stringify(state.deadline));
@@ -502,7 +583,7 @@
               }
             } else {
               urgentBanner.classList.remove('show');
-              clockDisplay.classList.remove('urgent');
+              clockDisplay.classList.remove('urgent', 'silent-warn', 'silent-critical');
             }
 
             document.title = `(${dTitle} ${hStr}h ${mStr}m) ${state.deadline.title}`;
@@ -512,7 +593,8 @@
             d3 = '0'; d4 = '0';
             d5 = '0'; d6 = '0';
             urgentBanner.classList.add('show');
-            clockDisplay.classList.add('urgent');
+            clockDisplay.classList.add('urgent', 'silent-critical');
+            clockDisplay.classList.remove('silent-warn');
             const tDead = i18n[state.lang] || i18n.pt;
             document.title = tDead.deadlineExpiredTitle;
             if (!state.deadline.expiredNotified) {
@@ -525,6 +607,8 @@
             }
           }
         } else {
+          urgentBanner.classList.remove('show');
+          clockDisplay.classList.remove('urgent', 'silent-warn', 'silent-critical');
           d1 = '0'; d2 = '0';
           d3 = '0'; d4 = '0';
           d5 = '0'; d6 = '0';
@@ -576,22 +660,9 @@
     // =========================================================
     // ALTERNÂNCIA DE MODOS (RELÓGIO / POMODORO / DEADLINE)
     // =========================================================
-    function setDisplayMode(mode) {
+    function setDisplayMode(mode, opts = {}) {
       state.mode = mode;
       localStorage.setItem('flip_display_mode', mode);
-
-      // Se estava em Modo Zen (Só Relógio) e o usuário escolheu outro modo explicitamente, restaura
-      if (state.isZenMode && mode !== 'clock') {
-        state.isZenMode = false;
-        localStorage.setItem('flip_zen_mode', 'false');
-        if (state._zenBackup) {
-          state.showWeather = state._zenBackup.weather;
-          state.showWorldClock = state._zenBackup.world;
-          state.showFocus = state._zenBackup.focus;
-          state.showDate = state._zenBackup.date;
-        }
-        syncVisibilityUI();
-      }
 
       // Reseta cache dos flaps para animar
       state.lastDigits.c1 = '';
@@ -604,7 +675,7 @@
       };
 
       // Atualiza Dock inferior
-      document.querySelectorAll('.dock-btn').forEach(btn => {
+      document.querySelectorAll('.dock-btn[data-mode]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.mode === mode);
       });
 
@@ -614,22 +685,92 @@
       }
 
       updateClock();
-      showToast(`Modo: ${modeTitles[mode]}`);
+      if (!opts.silent) {
+        showToast(`Modo: ${modeTitles[mode]}`);
+      }
     }
 
-    // Dock inferior
-    document.querySelectorAll('.dock-btn').forEach(btn => {
+    // Dock inferior (apenas botões de modo)
+    document.querySelectorAll('.dock-btn[data-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         setDisplayMode(btn.dataset.mode);
       });
     });
 
-    // Atalhos 1, 2, 3
+    // Guarda centralizada de atalhos de teclado (Onda A)
+    function shouldIgnoreKeyboardShortcut(e, opts = {}) {
+      if (e.ctrlKey || e.altKey || e.metaKey) return true;
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return false;
+      // Foco preso em modal já fechado (pointer-events: none) não deve bloquear atalhos
+      if (target.closest('.modal-overlay:not(.active), .map-modal-overlay:not(.active)')) {
+        return false;
+      }
+      if (target.isContentEditable || target.closest('input, textarea, select, [contenteditable="true"]')) {
+        return true;
+      }
+      if (opts.blockButtons && target.closest('button, a, [role="button"]')) {
+        return true;
+      }
+      return false;
+    }
+
+    function extendActiveTimerByMinutes(minutes) {
+      const addMs = minutes * 60 * 1000;
+      const addSec = minutes * 60;
+      const t = i18n[state.lang] || i18n.pt;
+
+      if (state.mode === 'pomodoro') {
+        if (!state.pomodoro) {
+          state.pomodoro = { duration: 25 * 60, remaining: 25 * 60, isRunning: false, endTime: null };
+        }
+        state.pomodoro.remaining = Math.max(0, (state.pomodoro.remaining || 0) + addSec);
+        if (state.pomodoro.isRunning && state.pomodoro.endTime) {
+          state.pomodoro.endTime += addMs;
+        }
+        localStorage.setItem('flip_pomodoro', JSON.stringify(state.pomodoro));
+        updatePomodoroUI();
+        updateClock();
+        showToast(t.timerExtended || `+${minutes} min`);
+        return true;
+      }
+
+      if (state.mode === 'deadline' && state.deadline) {
+        const baseTime = state.deadline.endTime > Date.now() ? state.deadline.endTime : Date.now();
+        state.deadline.endTime = baseTime + addMs;
+        const newDiff = state.deadline.endTime - Date.now();
+        if (newDiff > 0) state.deadline.expiredNotified = false;
+        if (newDiff > 60 * 60 * 1000) state.deadline.warned60m = false;
+        localStorage.setItem('flip_deadline', JSON.stringify(state.deadline));
+        updateDeadlineBadge(new Date());
+        updateClock();
+        showToast(t.timerExtended || `+${minutes} min`);
+        return true;
+      }
+
+      return false;
+    }
+
+    // Atalhos globais seguros: 1/2/3 (modos), Z (Zen), Espaço (pausar/retomar), E/+ (+5 min)
     document.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT') return;
-      if (e.key === '1') setDisplayMode('clock');
-      else if (e.key === '2') setDisplayMode('pomodoro');
-      else if (e.key === '3') setDisplayMode('deadline');
+      const isSpace = e.code === 'Space' || e.key === ' ';
+      if (shouldIgnoreKeyboardShortcut(e, { blockButtons: isSpace })) return;
+
+      const keyLower = (e.key || '').toLowerCase();
+      if (e.key === '1') {
+        setDisplayMode('clock');
+      } else if (e.key === '2') {
+        setDisplayMode('pomodoro');
+      } else if (e.key === '3') {
+        setDisplayMode('deadline');
+      } else if (keyLower === 'z') {
+        toggleZenMode();
+      } else if (isSpace && state.mode === 'pomodoro') {
+        e.preventDefault();
+        togglePomodoroRun();
+      } else if (keyLower === 'e' || e.key === '+') {
+        extendActiveTimerByMinutes(5);
+      }
     });
 
     // =========================================================
@@ -652,8 +793,7 @@
     }
 
     function updateDeadlineBadge(now) {
-      const badge = document.getElementById('deadlineBadge');
-      const textEl = document.getElementById('deadlineBadgeText');
+      const { deadlineBadge: badge, deadlineBadgeText: textEl } = getClockDom();
       if (!badge || !textEl) return;
 
       if (!state.deadline) {
@@ -683,7 +823,7 @@
 
         textEl.textContent = `${state.deadline.title}: ${timeStr}`;
 
-        if (days === 0 && hours === 0 && minutes <= 60) {
+        if (diffMs <= 60 * 60 * 1000) {
           badge.classList.add('urgent');
         } else {
           badge.classList.remove('urgent');
@@ -843,7 +983,7 @@
     function renderAlarmsList() {
       if (!alarmsListEl) return;
       const t = i18n[state.lang] || i18n.pt;
-      alarmsListEl.innerHTML = '';
+      alarmsListEl.replaceChildren();
 
       const sorted = [...state.alarms].sort((a, b) => a.targetTime - b.targetTime);
       if (sorted.length === 0) {
@@ -1138,14 +1278,20 @@
 
     btnSoundMixer.addEventListener('click', (e) => {
       e.stopPropagation();
-      soundPopover.classList.toggle('open');
-      document.body.classList.toggle('popover-open', soundPopover.classList.contains('open'));
+      const willOpen = !soundPopover.classList.contains('open');
+      if (willOpen) {
+        document.getElementById('eyePopover')?.classList.remove('open');
+        closeWakePopover(false);
+        if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
+      }
+      soundPopover.classList.toggle('open', willOpen);
+      syncPopoverOpenClass();
     });
 
     document.addEventListener('click', (e) => {
       if (!soundPopover.contains(e.target) && e.target !== btnSoundMixer) {
         soundPopover.classList.remove('open');
-        document.body.classList.remove('popover-open');
+        syncPopoverOpenClass();
       }
     });
 
@@ -1235,8 +1381,9 @@
     function renderWorldMapPins() {
       const gPins = document.getElementById('mapPinsDynamicGroup');
       if (!gPins) return;
-      gPins.innerHTML = '';
+      gPins.replaceChildren();
 
+      const SVG_NS = 'http://www.w3.org/2000/svg';
       Object.keys(worldCitiesData).forEach(cId => {
         const c = worldCitiesData[cId];
         const isSel = state.worldCities.includes(cId);
@@ -1245,16 +1392,29 @@
         const x = ((c.lon + 180) / 360) * 1000;
         const y = ((90 - c.lat) / 180) * 500;
 
-        const pinG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const pinG = document.createElementNS(SVG_NS, 'g');
         pinG.setAttribute('class', `map-pin ${isSel ? 'active' : ''}`);
         pinG.setAttribute('data-city-id', cId);
         pinG.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
 
-        pinG.innerHTML = `
-          <circle class="pin-pulse" cx="0" cy="0" r="10"/>
-          <circle class="pin-dot" cx="0" cy="0" r="${isSel ? 6 : 3.5}"/>
-          <title>${c.name} (${c.country})</title>
-        `;
+        const pulse = document.createElementNS(SVG_NS, 'circle');
+        pulse.setAttribute('class', 'pin-pulse');
+        pulse.setAttribute('cx', '0');
+        pulse.setAttribute('cy', '0');
+        pulse.setAttribute('r', '10');
+
+        const dot = document.createElementNS(SVG_NS, 'circle');
+        dot.setAttribute('class', 'pin-dot');
+        dot.setAttribute('cx', '0');
+        dot.setAttribute('cy', '0');
+        dot.setAttribute('r', isSel ? '6' : '3.5');
+
+        const titleEl = document.createElementNS(SVG_NS, 'title');
+        titleEl.textContent = `${c.name} (${c.country})`;
+
+        pinG.appendChild(pulse);
+        pinG.appendChild(dot);
+        pinG.appendChild(titleEl);
 
         pinG.addEventListener('click', () => toggleWorldCity(cId));
         gPins.appendChild(pinG);
@@ -1264,7 +1424,7 @@
     function renderCityPickerList(searchQuery = '') {
       const listEl = document.getElementById('cityPickerList');
       if (!listEl) return;
-      listEl.innerHTML = '';
+      listEl.replaceChildren();
 
       const q = searchQuery.toLowerCase().trim();
 
@@ -1275,7 +1435,10 @@
       });
 
       if (cityKeys.length === 0) {
-        listEl.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--ui-muted); font-size: 13px; padding: 20px;">Nenhuma cidade encontrada para "${searchQuery}"</div>`;
+        const empty = document.createElement('div');
+        empty.style.cssText = 'grid-column: 1/-1; text-align: center; color: var(--ui-muted); font-size: 13px; padding: 20px;';
+        empty.textContent = `Nenhuma cidade encontrada para "${searchQuery}"`;
+        listEl.appendChild(empty);
         return;
       }
 
@@ -1284,13 +1447,25 @@
         const isSel = state.worldCities.includes(cId);
         const btn = document.createElement('button');
         btn.className = `city-btn ${isSel ? 'active' : ''}`;
-        btn.innerHTML = `
-          <div class="city-btn-info">
-            <span class="city-btn-name">${c.flag} ${c.name}</span>
-            <span class="city-btn-country">${c.country}</span>
-          </div>
-          <span>${isSel ? '✓' : '+'}</span>
-        `;
+
+        const info = document.createElement('div');
+        info.className = 'city-btn-info';
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'city-btn-name';
+        nameEl.textContent = `${c.flag} ${c.name}`;
+
+        const countryEl = document.createElement('span');
+        countryEl.className = 'city-btn-country';
+        countryEl.textContent = c.country;
+
+        const mark = document.createElement('span');
+        mark.textContent = isSel ? '✓' : '+';
+
+        info.appendChild(nameEl);
+        info.appendChild(countryEl);
+        btn.appendChild(info);
+        btn.appendChild(mark);
         btn.addEventListener('click', () => toggleWorldCity(cId));
         listEl.appendChild(btn);
       });
@@ -1301,7 +1476,7 @@
     function renderSelectedChips() {
       const cont = document.getElementById('selectedChipsContainer');
       if (!cont) return;
-      cont.innerHTML = '';
+      cont.replaceChildren();
 
       if (state.worldCities.length === 0) {
         const t = i18n[state.lang] || i18n.pt;
@@ -1318,14 +1493,22 @@
         if (!c) return;
         const chip = document.createElement('div');
         chip.className = 'selected-city-chip';
-        chip.innerHTML = `
-          <span>${c.flag} ${c.name}</span>
-          <button class="btn-remove-chip" data-city-id="${cId}" title="${tRemove}">✕</button>
-        `;
-        chip.querySelector('.btn-remove-chip').addEventListener('click', (e) => {
+
+        const label = document.createElement('span');
+        label.textContent = `${c.flag} ${c.name}`;
+
+        const btnRemove = document.createElement('button');
+        btnRemove.className = 'btn-remove-chip';
+        btnRemove.setAttribute('data-city-id', cId);
+        btnRemove.title = tRemove;
+        btnRemove.textContent = '✕';
+        btnRemove.addEventListener('click', (e) => {
           e.stopPropagation();
           toggleWorldCity(cId);
         });
+
+        chip.appendChild(label);
+        chip.appendChild(btnRemove);
         cont.appendChild(chip);
       });
     }
@@ -1356,7 +1539,7 @@
         return;
       }
       row.classList.add('visible');
-      row.innerHTML = '';
+      row.replaceChildren();
 
       const now = new Date();
       state.worldCities.forEach(cId => {
@@ -1371,11 +1554,21 @@
 
         const chip = document.createElement('div');
         chip.className = 'world-chip';
-        chip.innerHTML = `
-          <span class="world-chip-flag">${c.flag}</span>
-          <span>${c.name}:</span>
-          <span class="world-chip-time">${timeStr}</span>
-        `;
+
+        const flagEl = document.createElement('span');
+        flagEl.className = 'world-chip-flag';
+        flagEl.textContent = c.flag;
+
+        const nameEl = document.createElement('span');
+        nameEl.textContent = `${c.name}:`;
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'world-chip-time';
+        timeEl.textContent = timeStr;
+
+        chip.appendChild(flagEl);
+        chip.appendChild(nameEl);
+        chip.appendChild(timeEl);
         row.appendChild(chip);
       });
     }
@@ -1506,8 +1699,16 @@
         } catch (e) {}
       }
 
+      let weatherTimer = null;
+      const weatherController = typeof AbortController === 'function' ? new AbortController() : null;
       try {
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+        if (weatherController) {
+          weatherTimer = setTimeout(() => weatherController.abort(), 8000);
+        }
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`,
+          weatherController ? { signal: weatherController.signal } : undefined
+        );
         const data = await res.json();
         const cw = data.current_weather;
         const temp = Math.round(cw.temperature);
@@ -1524,6 +1725,8 @@
         document.getElementById('weatherText').textContent = `${temp}°C • ${cityName}`;
       } catch (err) {
         document.getElementById('weatherText').textContent = (i18n[state.lang] || i18n.pt).weatherUnavailable;
+      } finally {
+        if (weatherTimer) clearTimeout(weatherTimer);
       }
     }
 
@@ -1606,7 +1809,8 @@
       const anyOpen = Boolean(
         soundPopover?.classList.contains('open') ||
         eyePopover?.classList.contains('open') ||
-        wakePopover?.classList.contains('open')
+        wakePopover?.classList.contains('open') ||
+        document.getElementById('scenesPopover')?.classList.contains('open')
       );
       document.body.classList.toggle('popover-open', anyOpen);
     }
@@ -1981,6 +2185,7 @@
         if (willOpen) {
           soundPopover?.classList.remove('open');
           eyePopover?.classList.remove('open');
+          if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
           positionWakePopover();
         }
         wakePopover.classList.toggle('open', willOpen);
@@ -2098,14 +2303,18 @@
       document.getElementById('deadlineUrgentText').textContent = t.deadlineUrgentText;
       document.getElementById('btnActivateDeadlineText').textContent = t.btnActivateDeadlineText;
 
-      if (document.getElementById('tabDeadline')) document.getElementById('tabDeadline').innerHTML = `⏳ ${t.tabDeadline}`;
-      if (document.getElementById('tabTimer')) document.getElementById('tabTimer').innerHTML = `⏱️ ${t.tabTimer}`;
-      if (document.getElementById('tabDateTime')) document.getElementById('tabDateTime').innerHTML = `🔔 ${t.tabDateTime}`;
+      if (document.getElementById('tabDeadline')) document.getElementById('tabDeadline').textContent = `⏳ ${t.tabDeadline}`;
+      if (document.getElementById('tabTimer')) document.getElementById('tabTimer').textContent = `⏱️ ${t.tabTimer}`;
+      if (document.getElementById('tabDateTime')) document.getElementById('tabDateTime').textContent = `🔔 ${t.tabDateTime}`;
       if (document.getElementById('btnCancelDeadlineText')) document.getElementById('btnCancelDeadlineText').textContent = t.btnCancelDeadlineText;
       if (document.getElementById('btnScheduleAlarmText')) document.getElementById('btnScheduleAlarmText').textContent = t.btnScheduleAlarm;
       if (document.getElementById('scheduledAlarmsTitle')) document.getElementById('scheduledAlarmsTitle').textContent = t.alarmScheduledTitle;
       if (document.getElementById('btnSnooze')) document.getElementById('btnSnooze').textContent = t.btnSnooze;
       if (document.getElementById('btnDismiss')) document.getElementById('btnDismiss').textContent = t.btnDismiss;
+      if (document.getElementById('dockLblScenes')) document.getElementById('dockLblScenes').textContent = t.dockLblScenes;
+      if (document.getElementById('scenesPopoverTitle')) document.getElementById('scenesPopoverTitle').textContent = t.scenesTitle;
+      if (document.getElementById('scenesPopoverEscLabel')) document.getElementById('scenesPopoverEscLabel').textContent = t.scenesEscLabel;
+      if (typeof renderScenesPopover === 'function') renderScenesPopover();
       renderAlarmsList();
 
       updateDateDisplay(new Date());
@@ -2155,6 +2364,7 @@
     const appTooltip = document.getElementById('appTooltip');
     document.querySelectorAll('[data-tooltip-key]').forEach(el => {
       el.addEventListener('mouseenter', () => {
+        if (el.getAttribute('aria-expanded') === 'true') return;
         const key = el.getAttribute('data-tooltip-key');
         const t = i18n[state.lang] || i18n.pt;
         if (!t[key]) return;
@@ -2260,6 +2470,7 @@
       if (bDock && bDock.style.display) bDock.style.display = '';
 
       document.body.classList.toggle('auto-hide-widgets', state.autoHideOnIdle);
+      document.body.classList.toggle('zen-mode', state.isZenMode);
 
       // Botão de Modo Zen no popover
       const btnZen = document.getElementById('btnToggleZenMode');
@@ -2293,12 +2504,12 @@
     }
 
     function toggleZenMode() {
+      const t = i18n[state.lang] || i18n.pt;
       state.isZenMode = !state.isZenMode;
       localStorage.setItem('flip_zen_mode', String(state.isZenMode));
 
       if (state.isZenMode) {
         state._zenBackup = {
-          mode: state.mode, // Salva o modo atual (ex: Pomodoro ou Deadline)
           weather: state.showWeather,
           world: state.showWorldClock,
           focus: state.showFocus,
@@ -2309,29 +2520,20 @@
         state.showFocus = false;
         state.showDate = false;
 
-        // Se estiver em Pomodoro ou Deadline, muda imediatamente para o Relógio padrão
-        if (state.mode !== 'clock') {
-          setDisplayMode('clock');
-        }
-
-        showToast(state.lang === 'pt' ? '✨ Modo Zen Ativado (Só Relógio)' : '✨ Zen Mode Active (Clock Only)');
+        showToast(t.zenToastOn || '✨ Modo Zen ativado');
       } else {
         if (state._zenBackup) {
           state.showWeather = state._zenBackup.weather;
           state.showWorldClock = state._zenBackup.world;
           state.showFocus = state._zenBackup.focus;
           state.showDate = state._zenBackup.date;
-          // Restaura o modo anterior (Pomodoro ou Deadline) caso tenha vindo dele
-          if (state._zenBackup.mode && state._zenBackup.mode !== state.mode) {
-            setDisplayMode(state._zenBackup.mode);
-          }
         } else {
           state.showWeather = true;
           state.showWorldClock = true;
           state.showFocus = true;
           state.showDate = false;
         }
-        showToast(state.lang === 'pt' ? 'Elementos Restaurados' : 'Elements Restored');
+        showToast(t.zenToastOff || 'Elementos restaurados');
       }
 
       localStorage.setItem('flip_show_weather', state.showWeather);
@@ -2349,7 +2551,7 @@
 
       const handler = (e) => {
         state[stateProp] = e.target.checked;
-        if (state.isZenMode && state[stateProp]) {
+        if (state.isZenMode && stateProp !== 'showSeconds' && state[stateProp]) {
           state.isZenMode = false;
           localStorage.setItem('flip_zen_mode', 'false');
         }
@@ -2389,14 +2591,20 @@
     if (btnEyeVisibility && eyePopover) {
       btnEyeVisibility.addEventListener('click', (e) => {
         e.stopPropagation();
-        eyePopover.classList.toggle('open');
-        document.body.classList.toggle('popover-open', eyePopover.classList.contains('open'));
+        const willOpen = !eyePopover.classList.contains('open');
+        if (willOpen) {
+          soundPopover?.classList.remove('open');
+          closeWakePopover(false);
+          if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
+        }
+        eyePopover.classList.toggle('open', willOpen);
+        syncPopoverOpenClass();
       });
 
       document.addEventListener('click', (e) => {
         if (!eyePopover.contains(e.target) && e.target !== btnEyeVisibility) {
           eyePopover.classList.remove('open');
-          document.body.classList.remove('popover-open');
+          syncPopoverOpenClass();
         }
       });
     }
@@ -2505,7 +2713,7 @@
       if (isRunning) {
         text.textContent = state.lang === 'pt' ? 'Pausar' : 'Pause';
       } else {
-        const isPaused = state.pomodoro && state.pomodoro.remaining < state.pomodoro.duration && state.pomodoro.remaining > 0;
+        const isPaused = state.pomodoro && state.pomodoro.remaining > 0 && state.pomodoro.remaining !== state.pomodoro.duration;
         if (isPaused) {
           text.textContent = state.lang === 'pt' ? 'Retomar' : 'Resume';
         } else {
@@ -2559,7 +2767,7 @@
       showToast(state.lang === 'pt' ? '🔄 Pomodoro reiniciado' : '🔄 Pomodoro reset');
     }
 
-    function setPomodoroDuration(mins) {
+    function setPomodoroDuration(mins, opts = {}) {
       state.pomodoro = {
         duration: mins * 60,
         remaining: mins * 60,
@@ -2569,7 +2777,9 @@
       localStorage.setItem('flip_pomodoro', JSON.stringify(state.pomodoro));
       updatePomodoroUI();
       updateClock();
-      showToast(`${mins} min`);
+      if (!opts.silent) {
+        showToast(`${mins} min`);
+      }
     }
 
     const btnPomodoroToggle = document.getElementById('btnPomodoroToggle');
@@ -2582,12 +2792,30 @@
       pill.addEventListener('click', () => setPomodoroDuration(parseInt(pill.dataset.mins, 10)));
     });
 
-    // Clique direto nos cartões para Iniciar / Pausar quando em Pomodoro
-    document.getElementById('clockDisplay').addEventListener('click', () => {
-      if (state.mode === 'pomodoro') {
-        togglePomodoroRun();
-      }
-    });
+    // Clique simples nos cartões (Pomodoro) protegido contra duplo clique (Modo Zen)
+    let pomoClickTimer = null;
+    const clockDisplayEl = document.getElementById('clockDisplay');
+    if (clockDisplayEl) {
+      clockDisplayEl.addEventListener('click', () => {
+        if (state.mode !== 'pomodoro') return;
+        if (pomoClickTimer) clearTimeout(pomoClickTimer);
+        pomoClickTimer = setTimeout(() => {
+          pomoClickTimer = null;
+          togglePomodoroRun();
+        }, 220);
+      });
+
+      clockDisplayEl.addEventListener('dblclick', (e) => {
+        if (pomoClickTimer) {
+          clearTimeout(pomoClickTimer);
+          pomoClickTimer = null;
+        }
+        if (e.target && typeof e.target.closest === 'function' && e.target.closest('button, a, input, select, textarea')) {
+          return;
+        }
+        toggleZenMode();
+      });
+    }
 
     // Fullscreen & Brilho
     document.getElementById('btnFullscreen').addEventListener('click', () => {
@@ -2617,6 +2845,9 @@
     document.getElementById('btnReminders').addEventListener('click', openDeadlineModal);
     document.getElementById('btnCloseReminders').addEventListener('click', () => {
       document.getElementById('remindersOverlay').classList.remove('active');
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
     });
     document.getElementById('tabDeadline').addEventListener('click', () => {
       setActiveModalTab('tabDeadline', 'paneDeadline');
@@ -2671,7 +2902,8 @@
           !mapModalOverlay.classList.contains('active') && 
           !soundPopover.classList.contains('open') &&
           !eyePopover?.classList.contains('open') &&
-          !wakePopover?.classList.contains('open')) {
+          !wakePopover?.classList.contains('open') &&
+          !document.getElementById('scenesPopover')?.classList.contains('open')) {
         idleTimer = setTimeout(() => document.body.classList.add('idle'), 3500);
       }
     }
@@ -2687,10 +2919,550 @@
       toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
+    // =========================================================
+    // PERFIS / CENAS EM 1 CLIQUE (ONDA B — flip_scenes)
+    // =========================================================
+    const SCENES_STORAGE_KEY = 'flip_scenes';
+    const MAX_CUSTOM_SCENES = 3;
+    const VALID_SCENE_MODES = ['clock', 'pomodoro', 'deadline'];
+    const VALID_SCENE_THEMES = ['pure-dark', 'dark', 'light', 'green', 'blue', 'red', 'orange'];
+    const VALID_WAKE_MODES = ['off', 'native', 'video'];
+    const SCENE_SOUND_KEYS = ['rain', 'fire', 'waves', 'cafe', 'brown'];
+
+    const DEFAULT_SCENES = [
+      {
+        id: 'focus',
+        builtin: true,
+        nameKey: 'sceneFocusName',
+        descKey: 'sceneFocusDesc',
+        icon: '🎯',
+        mode: 'pomodoro',
+        theme: 'pure-dark',
+        pomodoroMins: 50,
+        zenMode: true,
+        showSeconds: true,
+        showWeather: false,
+        showWorldClock: false,
+        showFocus: false,
+        showDate: false,
+        wakeLockMode: 'native',
+        sound: { rain: 30, fire: 0, waves: 0, cafe: 0, brown: 0 }
+      },
+      {
+        id: 'meeting',
+        builtin: true,
+        nameKey: 'sceneMeetingName',
+        descKey: 'sceneMeetingDesc',
+        icon: '💼',
+        mode: 'clock',
+        theme: 'pure-dark',
+        pomodoroMins: 25,
+        zenMode: false,
+        showSeconds: true,
+        showWeather: false,
+        showWorldClock: true,
+        showFocus: false,
+        showDate: false,
+        wakeLockMode: 'native',
+        sound: { rain: 0, fire: 0, waves: 0, cafe: 0, brown: 0 }
+      },
+      {
+        id: 'closing',
+        builtin: true,
+        nameKey: 'sceneClosingName',
+        descKey: 'sceneClosingDesc',
+        icon: '🏁',
+        mode: 'deadline',
+        theme: 'pure-dark',
+        pomodoroMins: 25,
+        zenMode: false,
+        showSeconds: true,
+        showWeather: false,
+        showWorldClock: false,
+        showFocus: true,
+        showDate: true,
+        wakeLockMode: 'native',
+        sound: { rain: 0, fire: 0, waves: 0, cafe: 0, brown: 0 }
+      }
+    ];
+
+    const btnScenes = document.getElementById('btnScenes');
+    const scenesPopover = document.getElementById('scenesPopover');
+    const scenesListEl = document.getElementById('scenesList');
+    const btnSaveCurrentScene = document.getElementById('btnSaveCurrentScene');
+    const btnSaveCurrentSceneText = document.getElementById('btnSaveCurrentSceneText');
+    const scenesCountHint = document.getElementById('scenesCountHint');
+
+    let editingSceneId = null;
+    let scenesStore = { schemaVersion: 1, activeSceneId: null, customScenes: [] };
+
+    function clampInt(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, Math.round(n)));
+    }
+
+    function sanitizeSoundMap(rawSound) {
+      const src = rawSound && typeof rawSound === 'object' ? rawSound : {};
+      const out = {};
+      SCENE_SOUND_KEYS.forEach(k => {
+        out[k] = clampInt(src[k], 0, 100, 0);
+      });
+      return out;
+    }
+
+    function sanitizeScene(raw, isBuiltin = false) {
+      if (!raw || typeof raw !== 'object') return null;
+      const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+      if (!id) return null;
+      const t = i18n[state.lang] || i18n.pt;
+      const fallbackName = t.sceneDefaultCustomName || 'Minha Cena';
+      const rawName = typeof raw.name === 'string' ? raw.name.trim() : '';
+      const name = (rawName || fallbackName).slice(0, 24);
+      const rawIcon = typeof raw.icon === 'string' ? raw.icon.trim() : '';
+      const icon = rawIcon ? rawIcon.slice(0, 4) : '✨';
+      const mode = VALID_SCENE_MODES.includes(raw.mode) ? raw.mode : 'clock';
+      const theme = VALID_SCENE_THEMES.includes(raw.theme) ? raw.theme : 'pure-dark';
+      const wakeLockMode = VALID_WAKE_MODES.includes(raw.wakeLockMode) ? raw.wakeLockMode : 'native';
+      const pomodoroMins = clampInt(raw.pomodoroMins, 1, 99, 25);
+
+      return {
+        id,
+        builtin: Boolean(isBuiltin),
+        nameKey: isBuiltin ? raw.nameKey : undefined,
+        descKey: isBuiltin ? raw.descKey : undefined,
+        name,
+        icon,
+        mode,
+        theme,
+        pomodoroMins,
+        zenMode: Boolean(raw.zenMode),
+        showSeconds: raw.showSeconds !== false,
+        showWeather: Boolean(raw.showWeather),
+        showWorldClock: Boolean(raw.showWorldClock),
+        showFocus: Boolean(raw.showFocus),
+        showDate: Boolean(raw.showDate),
+        wakeLockMode,
+        sound: sanitizeSoundMap(raw.sound)
+      };
+    }
+
+    function findSceneById(id) {
+      if (!id) return null;
+      return DEFAULT_SCENES.find(s => s.id === id)
+        || scenesStore.customScenes.find(s => s.id === id)
+        || null;
+    }
+
+    function loadScenesStore() {
+      const raw = safeReadJson(SCENES_STORAGE_KEY, null);
+      const customScenes = [];
+      if (raw && typeof raw === 'object' && Array.isArray(raw.customScenes)) {
+        for (const item of raw.customScenes) {
+          if (customScenes.length >= MAX_CUSTOM_SCENES) break;
+          const clean = sanitizeScene(item, false);
+          if (clean && !DEFAULT_SCENES.some(p => p.id === clean.id)) {
+            customScenes.push(clean);
+          }
+        }
+      }
+      const rawActive = raw && typeof raw.activeSceneId === 'string' ? raw.activeSceneId : null;
+      const validActive = rawActive && (
+        DEFAULT_SCENES.some(p => p.id === rawActive) ||
+        customScenes.some(c => c.id === rawActive)
+      ) ? rawActive : null;
+
+      return {
+        schemaVersion: 1,
+        activeSceneId: validActive,
+        customScenes
+      };
+    }
+
+    function saveScenesStore() {
+      scenesStore.schemaVersion = 1;
+      try {
+        localStorage.setItem(SCENES_STORAGE_KEY, JSON.stringify(scenesStore));
+      } catch (e) {
+        console.warn('[FlipClock] Não foi possível salvar flip_scenes:', e);
+      }
+    }
+
+    function getSceneDisplayName(scene) {
+      const t = i18n[state.lang] || i18n.pt;
+      if (scene.builtin && scene.nameKey && t[scene.nameKey]) return t[scene.nameKey];
+      return scene.name || t.sceneDefaultCustomName || 'Minha Cena';
+    }
+
+    function getSceneDescription(scene) {
+      const t = i18n[state.lang] || i18n.pt;
+      if (scene.builtin && scene.descKey && t[scene.descKey]) return t[scene.descKey];
+      const modeLbl = scene.mode === 'pomodoro'
+        ? `Pomo ${scene.pomodoroMins}m`
+        : (scene.mode === 'deadline' ? 'Deadline' : (state.lang === 'pt' ? 'Relógio' : 'Clock'));
+      const activeAudio = SCENE_SOUND_KEYS.some(k => (scene.sound?.[k] || 0) > 0);
+      const parts = [modeLbl];
+      if (scene.zenMode) parts.push('Zen');
+      parts.push(activeAudio ? '♪' : (state.lang === 'pt' ? 'Silêncio' : 'Mute'));
+      return parts.join(' · ');
+    }
+
+    function applyThemeQuietly(theme) {
+      const nextTheme = VALID_SCENE_THEMES.includes(theme) ? theme : 'pure-dark';
+      state.theme = nextTheme;
+      document.body.setAttribute('data-theme', nextTheme);
+      localStorage.setItem('flip_theme', nextTheme);
+      document.querySelectorAll('.template-item').forEach(item => {
+        item.classList.toggle('active', item.dataset.theme === nextTheme);
+      });
+    }
+
+    function applyMixerVolumes(soundObj) {
+      const cleanSound = sanitizeSoundMap(soundObj);
+      sliders.forEach(s => {
+        const val = cleanSound[s.name] || 0;
+        const sliderEl = document.getElementById(s.id);
+        const valEl = document.getElementById(s.valId);
+        if (sliderEl) sliderEl.value = String(val);
+        if (valEl) valEl.textContent = `${val}%`;
+        if (val > 0 || audioCtx) {
+          try {
+            setChannelVolume(s.name, val);
+          } catch (e) {
+            console.warn('[FlipClock] Áudio bloqueado ou indisponível:', e);
+          }
+        }
+      });
+    }
+
+    function captureCurrentScene() {
+      const t = i18n[state.lang] || i18n.pt;
+      const idx = scenesStore.customScenes.length + 1;
+      const sound = {};
+      sliders.forEach(s => {
+        const el = document.getElementById(s.id);
+        sound[s.name] = el ? clampInt(el.value, 0, 100, 0) : 0;
+      });
+      const baseName = `${t.sceneDefaultCustomName || 'Minha Cena'} ${idx}`.slice(0, 24);
+      return sanitizeScene({
+        id: `custom-${Date.now()}`,
+        name: baseName,
+        icon: '✨',
+        mode: state.mode,
+        theme: state.theme,
+        pomodoroMins: clampInt(Math.round(((state.pomodoro?.duration) || 25 * 60) / 60), 1, 99, 25),
+        zenMode: state.isZenMode,
+        showSeconds: state.showSeconds,
+        showWeather: state.showWeather,
+        showWorldClock: state.showWorldClock,
+        showFocus: state.showFocus,
+        showDate: state.showDate,
+        wakeLockMode: state.wakeLockMode,
+        sound
+      }, false);
+    }
+
+    function applyScene(scene) {
+      const normalized = scene.builtin ? scene : sanitizeScene(scene, false);
+      if (!normalized) return;
+      const t = i18n[state.lang] || i18n.pt;
+
+      // 1. Tema
+      applyThemeQuietly(normalized.theme);
+
+      // 2. Visibilidade e Modo Zen (sem corromper _zenBackup)
+      if (normalized.zenMode && !state.isZenMode) {
+        state._zenBackup = {
+          weather: state.showWeather,
+          world: state.showWorldClock,
+          focus: state.showFocus,
+          date: state.showDate
+        };
+      } else if (!normalized.zenMode) {
+        state._zenBackup = null;
+      }
+
+      state.isZenMode = normalized.zenMode;
+      state.showSeconds = normalized.showSeconds;
+      state.showWeather = normalized.showWeather;
+      state.showWorldClock = normalized.showWorldClock;
+      state.showFocus = normalized.showFocus;
+      state.showDate = normalized.showDate;
+
+      localStorage.setItem('flip_zen_mode', String(state.isZenMode));
+      localStorage.setItem('flip_show_seconds', String(state.showSeconds));
+      localStorage.setItem('flip_show_weather', String(state.showWeather));
+      localStorage.setItem('flip_show_world_clock', String(state.showWorldClock));
+      localStorage.setItem('flip_show_focus', String(state.showFocus));
+      localStorage.setItem('flip_show_date', String(state.showDate));
+      syncVisibilityUI();
+
+      // 3. Preparação segura do Pomodoro (sem auto-iniciar e sem resetar timer rodando)
+      let keptRunningPomodoro = false;
+      if (normalized.mode === 'pomodoro') {
+        if (state.pomodoro && state.pomodoro.isRunning) {
+          keptRunningPomodoro = true;
+        } else {
+          setPomodoroDuration(normalized.pomodoroMins, { silent: true });
+        }
+      }
+
+      // 4. Modo do visor (modo silencioso para 1 único toast consolidado)
+      setDisplayMode(normalized.mode, { silent: true });
+
+      // 5. Mixer de áudio offline
+      applyMixerVolumes(normalized.sound);
+
+      // 6. Wake Lock (fallback silencioso)
+      try {
+        Promise.resolve(setWakeLockMode(normalized.wakeLockMode, false)).catch(() => {});
+      } catch (_) {}
+
+      // 7. Persistir cena ativa e feedback único
+      scenesStore.activeSceneId = normalized.id;
+      saveScenesStore();
+      renderScenesPopover();
+      closeScenesPopover(false);
+
+      const label = getSceneDisplayName(normalized);
+      const toastTpl = keptRunningPomodoro ? t.sceneAppliedKeepPomo : t.sceneAppliedToast;
+      showToast((toastTpl || 'Cena: {name}').replace('{name}', label));
+    }
+
+    function createSceneRowElement(scene) {
+      const t = i18n[state.lang] || i18n.pt;
+      const isActive = scenesStore.activeSceneId === scene.id;
+      const row = document.createElement('div');
+      row.className = isActive ? 'scene-item active' : 'scene-item';
+
+      if (!scene.builtin && editingSceneId === scene.id) {
+        const form = document.createElement('form');
+        form.className = 'scene-rename-form';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'scene-rename-input';
+        input.maxLength = 24;
+        input.value = scene.name;
+        input.setAttribute('aria-label', t.sceneRenameLabel || 'Renomear cena');
+
+        const commitRename = () => {
+          const nextName = input.value.trim().slice(0, 24);
+          if (nextName) {
+            scene.name = nextName;
+            saveScenesStore();
+            showToast(t.sceneRenamedToast || 'Cena renomeada');
+          }
+          editingSceneId = null;
+          renderScenesPopover();
+        };
+
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          commitRename();
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            editingSceneId = null;
+            renderScenesPopover();
+          }
+        });
+
+        const okBtn = document.createElement('button');
+        okBtn.type = 'submit';
+        okBtn.className = 'scene-action-btn';
+        okBtn.textContent = '✓';
+        okBtn.setAttribute('aria-label', 'OK');
+
+        form.appendChild(input);
+        form.appendChild(okBtn);
+        row.appendChild(form);
+        setTimeout(() => {
+          input.focus();
+          input.select();
+        }, 0);
+        return row;
+      }
+
+      const mainBtn = document.createElement('button');
+      mainBtn.type = 'button';
+      mainBtn.className = 'scene-item-main';
+      mainBtn.setAttribute('role', 'menuitem');
+
+      const iconEl = document.createElement('span');
+      iconEl.className = 'scene-item-icon';
+      iconEl.textContent = scene.icon || '✨';
+
+      const textWrap = document.createElement('span');
+      textWrap.className = 'scene-item-text';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'scene-item-name';
+      nameEl.textContent = getSceneDisplayName(scene);
+
+      const descEl = document.createElement('span');
+      descEl.className = 'scene-item-desc';
+      descEl.textContent = getSceneDescription(scene);
+
+      textWrap.appendChild(nameEl);
+      textWrap.appendChild(descEl);
+      mainBtn.appendChild(iconEl);
+      mainBtn.appendChild(textWrap);
+
+      if (isActive) {
+        const chk = document.createElement('span');
+        chk.className = 'scene-item-check';
+        chk.textContent = '✓';
+        mainBtn.appendChild(chk);
+      }
+
+      mainBtn.addEventListener('click', () => applyScene(scene));
+      row.appendChild(mainBtn);
+
+      if (!scene.builtin) {
+        const actions = document.createElement('div');
+        actions.className = 'scene-item-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'scene-action-btn';
+        editBtn.textContent = '✎';
+        editBtn.title = t.sceneRenameLabel || 'Renomear cena';
+        editBtn.setAttribute('aria-label', t.sceneRenameLabel || 'Renomear cena');
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          editingSceneId = scene.id;
+          renderScenesPopover();
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'scene-action-btn delete';
+        delBtn.textContent = '×';
+        delBtn.title = t.sceneDeleteLabel || 'Remover cena';
+        delBtn.setAttribute('aria-label', t.sceneDeleteLabel || 'Remover cena');
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          scenesStore.customScenes = scenesStore.customScenes.filter(c => c.id !== scene.id);
+          if (scenesStore.activeSceneId === scene.id) {
+            scenesStore.activeSceneId = null;
+          }
+          if (editingSceneId === scene.id) editingSceneId = null;
+          saveScenesStore();
+          renderScenesPopover();
+          showToast(t.sceneRemovedToast || 'Cena removida');
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
+      }
+
+      return row;
+    }
+
+    function renderScenesPopover() {
+      if (!scenesListEl) return;
+      const t = i18n[state.lang] || i18n.pt;
+      const nodes = [];
+
+      const presetsLbl = document.createElement('div');
+      presetsLbl.className = 'scenes-section-label';
+      presetsLbl.textContent = t.scenesPresetsLabel || 'Presets prontos';
+      nodes.push(presetsLbl);
+
+      DEFAULT_SCENES.forEach(s => nodes.push(createSceneRowElement(s)));
+
+      if (scenesStore.customScenes.length > 0) {
+        const customLbl = document.createElement('div');
+        customLbl.className = 'scenes-section-label';
+        customLbl.textContent = t.scenesCustomLabel || 'Personalizadas';
+        nodes.push(customLbl);
+        scenesStore.customScenes.forEach(s => nodes.push(createSceneRowElement(s)));
+      }
+
+      scenesListEl.replaceChildren(...nodes);
+
+      const count = scenesStore.customScenes.length;
+      const isFull = count >= MAX_CUSTOM_SCENES;
+      if (btnSaveCurrentScene) btnSaveCurrentScene.disabled = isFull;
+      if (btnSaveCurrentSceneText) {
+        btnSaveCurrentSceneText.textContent = isFull
+          ? (t.sceneLimitReached || 'Limite de 3 cenas')
+          : (t.sceneSaveBtn || 'Salvar estado atual');
+      }
+      if (scenesCountHint) scenesCountHint.textContent = `${count}/${MAX_CUSTOM_SCENES}`;
+    }
+
+    function closeScenesPopover(returnFocus = false) {
+      if (!scenesPopover) return;
+      editingSceneId = null;
+      scenesPopover.classList.remove('open');
+      if (btnScenes) {
+        btnScenes.classList.remove('open');
+        btnScenes.setAttribute('aria-expanded', 'false');
+      }
+      syncPopoverOpenClass();
+      if (returnFocus && btnScenes) btnScenes.focus();
+    }
+
+    function initScenes() {
+      scenesStore = loadScenesStore();
+      renderScenesPopover();
+
+      if (btnScenes && scenesPopover) {
+        btnScenes.addEventListener('click', (e) => {
+          e.stopPropagation();
+          appTooltip?.classList.remove('show');
+          const willOpen = !scenesPopover.classList.contains('open');
+          if (willOpen) {
+            soundPopover?.classList.remove('open');
+            eyePopover?.classList.remove('open');
+            closeWakePopover(false);
+            editingSceneId = null;
+            renderScenesPopover();
+          }
+          scenesPopover.classList.toggle('open', willOpen);
+          btnScenes.classList.toggle('open', willOpen);
+          btnScenes.setAttribute('aria-expanded', String(willOpen));
+          syncPopoverOpenClass();
+        });
+
+        document.addEventListener('click', (e) => {
+          if (scenesPopover.classList.contains('open') && !scenesPopover.contains(e.target) && !btnScenes.contains(e.target)) {
+            closeScenesPopover(false);
+          }
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && scenesPopover.classList.contains('open') && editingSceneId === null) {
+            closeScenesPopover(true);
+          }
+        });
+      }
+
+      if (btnSaveCurrentScene) {
+        btnSaveCurrentScene.addEventListener('click', () => {
+          if (scenesStore.customScenes.length >= MAX_CUSTOM_SCENES) return;
+          const next = captureCurrentScene();
+          if (!next) return;
+          const t = i18n[state.lang] || i18n.pt;
+          scenesStore.customScenes.push(next);
+          scenesStore.activeSceneId = next.id;
+          editingSceneId = next.id;
+          saveScenesStore();
+          renderScenesPopover();
+          showToast((t.sceneSavedToast || 'Cena salva: {name}').replace('{name}', next.name));
+        });
+      }
+    }
+
     // Inicialização
     applyLanguage(state.lang);
     updateFormatButtons();
     setDisplayMode(state.mode);
+    initScenes();
     fetchWeather();
     syncVisibilityUI();
     syncDeadlineModalUI();
