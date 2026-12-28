@@ -4240,3 +4240,133 @@
         bottom: max(6px, env(safe-area-inset-bottom));
       }
     }
+
+    /* =========================================================
+       ACESSIBILIDADE v20 — SR-ONLY, FOCUS-VISIBLE & REDUCED MOTION
+       ========================================================= */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :is(
+      button,
+      a,
+      input,
+      select,
+      textarea,
+      [role="button"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [tabindex]:not([tabindex="-1"]),
+      .focus-check,
+      .focus-input,
+      .sound-slider,
+      .scenes-rename-input,
+      .city-search-input,
+      .custom-input,
+      .map-pin,
+      .template-item,
+      .deadline-badge,
+      .pomo-chassis-badge
+    ):focus-visible {
+      outline: 2px solid #93c5fd !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(147, 197, 253, 0.22);
+    }
+
+    body[data-theme="light"] :is(
+      button,
+      a,
+      input,
+      select,
+      textarea,
+      [role="button"],
+      [role="menuitem"],
+      [role="menuitemradio"],
+      [tabindex]:not([tabindex="-1"]),
+      .focus-check,
+      .focus-input,
+      .sound-slider,
+      .scenes-rename-input,
+      .city-search-input,
+      .custom-input,
+      .map-pin,
+      .template-item,
+      .deadline-badge,
+      .pomo-chassis-badge
+    ):focus-visible {
+      outline: 2px solid #1d4ed8 !important;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.2);
+    }
+
+    /* Em inputs dentro de campos escuros/focados, evita contorno externo excessivo no texto interno */
+    .focus-input:focus-visible {
+      outline-offset: 1px;
+      border-radius: 4px;
+    }
+
+    .map-pin:focus-visible circle.pin-dot {
+      stroke: #93c5fd;
+      stroke-width: 2.5px;
+    }
+
+    /* Ajustes cirúrgicos de contraste WCAG AA — Tema Light (auditoria v20) */
+    body[data-theme="light"] .clock-meta-row,
+    body[data-theme="light"] .date-display,
+    body[data-theme="light"] #dateDisplay {
+      color: #475569;
+    }
+    body[data-theme="light"] .weather-badge {
+      color: #475569;
+    }
+    body[data-theme="light"] .drawer-footer-status {
+      color: #475569;
+    }
+    body[data-theme="light"] .btn-zen-mode {
+      color: #1d4ed8;
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(29, 78, 216, 0.35);
+    }
+    body[data-theme="light"] .btn-zen-mode.active {
+      color: #ffffff;
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+    body[data-theme="light"] .sound-slider {
+      background: rgba(15, 23, 42, 0.14);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .flip-card .flap-top,
+      .flip-card .flap-bottom {
+        animation: none !important;
+      }
+      .deadline-badge.urgent,
+      .alarm-bell-anim,
+      .wake-status-dot,
+      .active-reminder-dot {
+        animation: none !important;
+      }
+      .clock-display.swipe-next,
+      .clock-display.swipe-prev {
+        animation: none !important;
+        transform: none !important;
+      }
+    }

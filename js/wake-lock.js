@@ -33,6 +33,9 @@
         document.getElementById('mobileMoreSheet')?.classList.contains('open')
       );
       document.body.classList.toggle('popover-open', anyOpen);
+      if (window.FlipA11y && typeof window.FlipA11y.syncAriaStates === 'function') {
+        window.FlipA11y.syncAriaStates();
+      }
     }
 
     function positionWakePopover() {

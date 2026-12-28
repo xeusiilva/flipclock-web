@@ -509,13 +509,17 @@
     const btnCloseMapModal = document.getElementById('btnCloseMapModal');
     const citySearchInput = document.getElementById('citySearchInput');
 
-    function closeWorldClockModal() {
+    function closeWorldClockModal(returnFocus = false) {
       hideMapPinTooltip();
       if (worldSolarTimer) {
         clearInterval(worldSolarTimer);
         worldSolarTimer = null;
       }
       mapModalOverlay.classList.remove('active');
+      window.FlipA11y?.syncAriaStates();
+      if (returnFocus) {
+        window.FlipA11y?.restoreTrigger('worldClock', btnWorldClock);
+      }
     }
 
     if (citySearchInput) {
@@ -528,7 +532,10 @@
       renderWorldMapPins();
       renderCityPickerList('');
       if (citySearchInput) citySearchInput.value = '';
+      window.FlipA11y?.saveTrigger('worldClock', document.activeElement);
       mapModalOverlay.classList.add('active');
+      window.FlipA11y?.syncAriaStates();
+      setTimeout(() => (citySearchInput || btnCloseMapModal)?.focus(), 0);
       if (worldSolarTimer) clearInterval(worldSolarTimer);
       worldSolarTimer = setInterval(() => {
         if (!mapModalOverlay.classList.contains('active')) return;
@@ -537,8 +544,8 @@
       }, 60000);
     });
 
-    btnCloseMapModal.addEventListener('click', closeWorldClockModal);
+    btnCloseMapModal.addEventListener('click', () => closeWorldClockModal(true));
 
     mapModalOverlay.addEventListener('click', (e) => {
-      if (e.target === mapModalOverlay) closeWorldClockModal();
+      if (e.target === mapModalOverlay) closeWorldClockModal(false);
     });

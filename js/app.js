@@ -428,7 +428,9 @@
 
       // Atualiza Dock inferior
       document.querySelectorAll('.dock-btn[data-mode]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.mode === mode);
+        const isActive = btn.dataset.mode === mode;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
       });
 
       // Se for deadline e não tiver deadline configurada, abre modal
@@ -439,6 +441,13 @@
       updateClock();
       if (!opts.silent) {
         showToast(`Modo: ${modeTitles[mode]}`);
+        const tA11y = i18n[state.lang] || i18n.pt;
+        const announceMap = {
+          clock: tA11y.a11yModeClock || modeTitles.clock,
+          pomodoro: tA11y.a11yModePomodoro || modeTitles.pomodoro,
+          deadline: tA11y.a11yModeDeadline || modeTitles.deadline
+        };
+        window.FlipA11y?.announce(announceMap[mode] || modeTitles[mode]);
       }
     }
 
@@ -543,17 +552,26 @@
       const ov = document.getElementById('deadlineOverlay');
       if (ov) ov.classList.add('active');
       syncDeadlineModalUI();
+      window.FlipA11y?.syncAriaStates();
+      window.FlipA11y?.saveTrigger('deadline', document.activeElement);
+      setTimeout(() => document.getElementById('btnCloseDeadline')?.focus(), 0);
     }
 
     function openRemindersModal() {
       const ov = document.getElementById('remindersOverlay');
       if (ov) ov.classList.add('active');
+      window.FlipA11y?.syncAriaStates();
+      window.FlipA11y?.saveTrigger('reminders', document.activeElement);
+      setTimeout(() => (document.getElementById('inputAlarmTitle') || document.getElementById('btnCloseReminders'))?.focus(), 0);
     }
 
     function closeDeadlineModal(returnFocus = false) {
       const ov = document.getElementById('deadlineOverlay');
       if (ov) ov.classList.remove('active');
-      if (!returnFocus && document.activeElement && typeof document.activeElement.blur === 'function') {
+      window.FlipA11y?.syncAriaStates();
+      if (returnFocus) {
+        window.FlipA11y?.restoreTrigger('deadline', document.getElementById('dockBtnDeadline'));
+      } else if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
     }
@@ -561,9 +579,9 @@
     function closeRemindersModal(returnFocus = false) {
       const ov = document.getElementById('remindersOverlay');
       if (ov) ov.classList.remove('active');
+      window.FlipA11y?.syncAriaStates();
       if (returnFocus) {
-        const bell = document.getElementById('btnReminders');
-        if (bell) bell.focus();
+        window.FlipA11y?.restoreTrigger('reminders', document.getElementById('btnReminders'));
       } else if (document.activeElement && typeof document.activeElement.blur === 'function') {
         document.activeElement.blur();
       }
@@ -890,6 +908,9 @@
       if (alarmPopupTitleEl) alarmPopupTitleEl.textContent = t.alarmPopupTitle;
       if (alarmPopupDescEl) alarmPopupDescEl.textContent = due.title;
       if (alarmPopupOverlay) alarmPopupOverlay.classList.add('active');
+      window.FlipA11y?.saveTrigger('alarm', document.activeElement);
+      window.FlipA11y?.announce(`${t.alarmPopupTitle}: ${due.title}`, 'assertive');
+      setTimeout(() => document.getElementById('btnSnooze')?.focus(), 0);
 
       playPomodoroEndChime();
       triggerOsNotification(`🔔 ${t.alarmPopupTitle}`, due.title, `alarm-${due.id}`);
@@ -941,6 +962,7 @@
         }
         activeAlarmId = null;
         if (alarmPopupOverlay) alarmPopupOverlay.classList.remove('active');
+        window.FlipA11y?.restoreTrigger('alarm', document.getElementById('btnReminders'));
         showToast(t.alarmSnoozed);
       });
     }
@@ -955,6 +977,7 @@
         }
         activeAlarmId = null;
         if (alarmPopupOverlay) alarmPopupOverlay.classList.remove('active');
+        window.FlipA11y?.restoreTrigger('alarm', document.getElementById('btnReminders'));
       });
     }
 
@@ -1309,6 +1332,7 @@
     document.querySelectorAll('[data-tooltip-key]').forEach(el => {
       el.addEventListener('mouseenter', () => {
         if (el.getAttribute('aria-expanded') === 'true') return;
+        if (typeof hasOpenOverlay === 'function' && hasOpenOverlay()) return;
         const key = el.getAttribute('data-tooltip-key');
         const t = i18n[state.lang] || i18n.pt;
         if (!t[key]) return;
@@ -1327,6 +1351,7 @@
         appTooltip.classList.add('show');
       });
       el.addEventListener('mouseleave', () => appTooltip.classList.remove('show'));
+      el.addEventListener('click', () => appTooltip.classList.remove('show'));
     });
 
     // Settings drawer
@@ -1336,16 +1361,23 @@
     const btnCloseDrawer = document.getElementById('btnCloseDrawer');
 
     function openSettings() {
+      window.FlipA11y?.saveTrigger('settings', document.activeElement);
       settingsDrawer.classList.add('open');
       drawerBackdrop.classList.add('active');
+      window.FlipA11y?.syncAriaStates();
+      setTimeout(() => btnCloseDrawer?.focus(), 0);
     }
-    function closeSettings() {
+    function closeSettings(returnFocus = false) {
       settingsDrawer.classList.remove('open');
       drawerBackdrop.classList.remove('active');
+      window.FlipA11y?.syncAriaStates();
+      if (returnFocus) {
+        window.FlipA11y?.restoreTrigger('settings', btnSettings);
+      }
     }
     btnSettings.addEventListener('click', openSettings);
-    btnCloseDrawer.addEventListener('click', closeSettings);
-    drawerBackdrop.addEventListener('click', closeSettings);
+    btnCloseDrawer.addEventListener('click', () => closeSettings(true));
+    drawerBackdrop.addEventListener('click', () => closeSettings(false));
 
     // =========================================================
     // VISIBILIDADE, MODO ZEN & ÍCONE DE OLHO
@@ -1714,6 +1746,7 @@
         state.pomodoro.endTime = nowMs + state.pomodoro.remaining * 1000;
         state.pomodoro.isRunning = true;
         showToast(state.lang === 'pt' ? '▶ Pomodoro Iniciado!' : '▶ Pomodoro Started!');
+        window.FlipA11y?.announce((i18n[state.lang] || i18n.pt).a11yPomoStarted || 'Pomodoro iniciado');
       } else {
         state.pomodoro.accumulatedSec = computeCurrentFocusedSec(state.pomodoro, nowMs);
         state.pomodoro.runStartedAt = null;
@@ -1721,6 +1754,7 @@
         state.pomodoro.isRunning = false;
         state.pomodoro.endTime = null;
         showToast(state.lang === 'pt' ? '⏸ Pomodoro Pausado' : '⏸ Pomodoro Paused');
+        window.FlipA11y?.announce((i18n[state.lang] || i18n.pt).a11yPomoPaused || 'Pomodoro pausado');
       }
 
       localStorage.setItem('flip_pomodoro', JSON.stringify(state.pomodoro));
@@ -1756,6 +1790,7 @@
       updatePomodoroUI();
       updateClock();
       showToast(state.lang === 'pt' ? '🔄 Pomodoro reiniciado' : '🔄 Pomodoro reset');
+      window.FlipA11y?.announce((i18n[state.lang] || i18n.pt).a11yPomoReset || 'Pomodoro reiniciado');
     }
 
     function setPomodoroDuration(mins, opts = {}) {
@@ -1828,18 +1863,34 @@
     document.getElementById('btnBrightness').addEventListener('click', () => {
       state.isDimmed = !state.isDimmed;
       document.body.classList.toggle('dimmed', state.isDimmed);
-      document.getElementById('btnBrightness').classList.toggle('active', state.isDimmed);
+      const btnBr = document.getElementById('btnBrightness');
+      btnBr.classList.toggle('active', state.isDimmed);
+      btnBr.setAttribute('aria-pressed', String(state.isDimmed));
     });
 
     // Templates
+    function selectThemeItem(item) {
+      if (!item) return;
+      state.theme = item.dataset.theme;
+      document.body.setAttribute('data-theme', state.theme);
+      localStorage.setItem('flip_theme', state.theme);
+      document.querySelectorAll('.template-item').forEach(i => {
+        const isCurrent = i === item;
+        i.classList.toggle('active', isCurrent);
+        i.setAttribute('aria-pressed', String(isCurrent));
+      });
+      const themeName = item.querySelector('.template-name')?.textContent || state.theme;
+      showToast(`Tema: ${themeName}`);
+      const tA11y = i18n[state.lang] || i18n.pt;
+      window.FlipA11y?.announce(`${tA11y.a11yThemeChanged || 'Tema alterado para'} ${themeName}`);
+    }
     document.querySelectorAll('.template-item').forEach(item => {
-      item.addEventListener('click', () => {
-        state.theme = item.dataset.theme;
-        document.body.setAttribute('data-theme', state.theme);
-        localStorage.setItem('flip_theme', state.theme);
-        document.querySelectorAll('.template-item').forEach(i => i.classList.remove('active'));
-        item.classList.add('active');
-        showToast(`Tema: ${item.querySelector('.template-name').textContent}`);
+      item.addEventListener('click', () => selectThemeItem(item));
+      item.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectThemeItem(item);
+        }
       });
     });
 
@@ -1851,8 +1902,8 @@
     const remindersOverlayEl = document.getElementById('remindersOverlay');
 
     if (btnRemindersEl) btnRemindersEl.addEventListener('click', openRemindersModal);
-    if (btnCloseRemindersEl) btnCloseRemindersEl.addEventListener('click', () => closeRemindersModal(false));
-    if (btnCloseDeadlineEl) btnCloseDeadlineEl.addEventListener('click', () => closeDeadlineModal(false));
+    if (btnCloseRemindersEl) btnCloseRemindersEl.addEventListener('click', () => closeRemindersModal(true));
+    if (btnCloseDeadlineEl) btnCloseDeadlineEl.addEventListener('click', () => closeDeadlineModal(true));
     if (deadlineOverlayEl) {
       deadlineOverlayEl.addEventListener('click', (e) => {
         if (e.target === deadlineOverlayEl) closeDeadlineModal(false);
@@ -2408,4 +2459,158 @@
           }
         }, { once: true });
       }
+      window.FlipA11y?.syncAriaStates();
     });
+
+    // =========================================================
+    // ACESSIBILIDADE v20 — HELPERS, FOCUS-TRAP & ESCAPE GLOBAL
+    // =========================================================
+    (function initFlipA11y() {
+      const savedTriggers = new Map();
+      const FOCUSABLE_SEL = 'button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+      function getFocusable(container) {
+        if (!container) return [];
+        return Array.from(container.querySelectorAll(FOCUSABLE_SEL)).filter((el) => {
+          if (el.getAttribute('aria-hidden') === 'true') return false;
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') return false;
+          return el.offsetParent !== null || style.position === 'fixed';
+        });
+      }
+
+      function trapFocus(container, event) {
+        if (!container || event.key !== 'Tab') return false;
+        const list = getFocusable(container);
+        if (list.length === 0) {
+          event.preventDefault();
+          return true;
+        }
+        const first = list[0];
+        const last = list[list.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey) {
+          if (!container.contains(active) || active === first) {
+            event.preventDefault();
+            last.focus();
+            return true;
+          }
+        } else if (!container.contains(active) || active === last) {
+          event.preventDefault();
+          first.focus();
+          return true;
+        }
+        return false;
+      }
+
+      function announce(message, politeness = 'polite') {
+        if (!message) return;
+        const id = politeness === 'assertive' ? 'a11yLiveAssertive' : 'a11yLivePolite';
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = '';
+        requestAnimationFrame(() => {
+          el.textContent = message;
+        });
+      }
+
+      function saveTrigger(key, el) {
+        if (key && el && el !== document.body && el !== document.documentElement && typeof el.focus === 'function') {
+          savedTriggers.set(key, el);
+        }
+      }
+
+      function restoreTrigger(key, fallbackEl) {
+        const el = savedTriggers.get(key) || fallbackEl;
+        savedTriggers.delete(key);
+        if (el && typeof el.focus === 'function' && document.contains(el)) {
+          el.focus();
+        }
+      }
+
+      function syncAriaStates() {
+        const pairs = [
+          ['btnSoundMixer', 'soundPopover', 'open'],
+          ['btnEyeVisibility', 'eyePopover', 'open'],
+          ['btnHeaderWakeLock', 'wakePopover', 'open'],
+          ['btnScenes', 'scenesPopover', 'open'],
+          ['btnPomoCustom', 'pomoCustomPopover', 'open'],
+          ['btnHeaderMore', 'mobileMoreSheet', 'open'],
+          ['btnSettings', 'settingsDrawer', 'open'],
+          ['btnReminders', 'remindersOverlay', 'active'],
+          ['btnWorldClock', 'mapModalOverlay', 'active'],
+          ['btnPomodoroStats', 'statsModalOverlay', 'active']
+        ];
+        for (const [btnId, targetId, cls] of pairs) {
+          const btn = document.getElementById(btnId);
+          const target = document.getElementById(targetId);
+          if (btn && target) {
+            const isOpen = target.classList.contains(cls);
+            btn.setAttribute('aria-expanded', String(isOpen));
+            if (isOpen) {
+              document.getElementById('appTooltip')?.classList.remove('show');
+            }
+          }
+        }
+        const btnZen = document.getElementById('btnToggleZenMode');
+        if (btnZen) btnZen.setAttribute('aria-pressed', String(Boolean(state.isZenMode)));
+        const btnBr = document.getElementById('btnBrightness');
+        if (btnBr) btnBr.setAttribute('aria-pressed', String(Boolean(state.isDimmed)));
+        document.querySelectorAll('.template-item').forEach((item) => {
+          item.setAttribute('aria-pressed', String(item.dataset.theme === state.theme));
+        });
+      }
+
+      function getTopActiveSurface() {
+        const order = [
+          { id: 'alarmPopupOverlay', cls: 'active', close: null },
+          { id: 'deadlineOverlay', cls: 'active', close: () => closeDeadlineModal(true) },
+          { id: 'remindersOverlay', cls: 'active', close: () => closeRemindersModal(true) },
+          { id: 'statsModalOverlay', cls: 'active', close: null },
+          { id: 'mapModalOverlay', cls: 'active', close: () => { if (typeof closeWorldClockModal === 'function') closeWorldClockModal(true); } },
+          { id: 'settingsDrawer', cls: 'open', close: () => closeSettings(true) },
+          { id: 'pomoCustomPopover', cls: 'open', close: null },
+          { id: 'mobileMoreSheet', cls: 'open', close: null },
+          { id: 'scenesPopover', cls: 'open', close: null },
+          { id: 'wakePopover', cls: 'open', close: null },
+          { id: 'eyePopover', cls: 'open', close: () => {
+            document.getElementById('eyePopover')?.classList.remove('open');
+            if (typeof syncPopoverOpenClass === 'function') syncPopoverOpenClass();
+            document.getElementById('btnEyeVisibility')?.focus();
+          }},
+          { id: 'soundPopover', cls: 'open', close: () => {
+            document.getElementById('soundPopover')?.classList.remove('open');
+            if (typeof syncPopoverOpenClass === 'function') syncPopoverOpenClass();
+            document.getElementById('btnSoundMixer')?.focus();
+          }}
+        ];
+        for (const item of order) {
+          const el = document.getElementById(item.id);
+          if (el && el.classList.contains(item.cls)) {
+            return { el, close: item.close };
+          }
+        }
+        return null;
+      }
+
+      document.addEventListener('keydown', (e) => {
+        const top = getTopActiveSurface();
+        if (!top) return;
+        if (e.key === 'Tab') {
+          trapFocus(top.el, e);
+        } else if (e.key === 'Escape' && typeof top.close === 'function') {
+          e.preventDefault();
+          e.stopPropagation();
+          top.close();
+        }
+      });
+
+      window.FlipA11y = {
+        announce,
+        getFocusable,
+        trapFocus,
+        saveTrigger,
+        restoreTrigger,
+        syncAriaStates
+      };
+    })();

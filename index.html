@@ -39,6 +39,10 @@
   <!-- Vídeo discreto em loop para manter a tela acesa (Video Wake Lock, sem binário em web/) -->
   <video class="wake-keepalive-video" id="wakeKeepAliveVideo" muted loop playsinline aria-hidden="true"></video>
 
+  <!-- Regiões vivas invisíveis para leitores de tela (aria-live) -->
+  <div class="sr-only" id="a11yLivePolite" aria-live="polite" aria-atomic="true"></div>
+  <div class="sr-only" id="a11yLiveAssertive" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
   <!-- Header Superior Original -->
   <header class="header-bar" id="headerBar">
     <div class="brand-logo">
@@ -47,15 +51,15 @@
 
     <div class="header-actions">
       <!-- Sons de Foco (Mixer Lo-Fi / Ruído) -->
-      <button class="icon-btn" id="btnSoundMixer" data-tooltip-key="tooltipSoundMixer">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn" id="btnSoundMixer" data-tooltip-key="tooltipSoundMixer" aria-label="Sons de Foco" aria-haspopup="dialog" aria-expanded="false" aria-controls="soundPopover">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
         </svg>
       </button>
 
       <!-- World Clock (Mapa Mundi) -->
-      <button class="icon-btn header-btn-secondary" id="btnWorldClock" data-tooltip-key="tooltipWorldClock">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn header-btn-secondary" id="btnWorldClock" data-tooltip-key="tooltipWorldClock" aria-label="World Clock" aria-haspopup="dialog" aria-expanded="false" aria-controls="mapModalOverlay">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="2" y1="12" x2="22" y2="12"></line>
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
@@ -63,42 +67,42 @@
       </button>
 
       <!-- Picture-in-Picture (PiP) -->
-      <button class="icon-btn header-btn-secondary" id="btnPiP" data-tooltip-key="tooltipPiP">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn header-btn-secondary" id="btnPiP" data-tooltip-key="tooltipPiP" aria-label="Picture-in-Picture">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <rect x="2" y="3" width="20" height="14" rx="2"></rect>
           <rect x="11" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.3"></rect>
         </svg>
       </button>
 
       <!-- Lembretes & Alarme (Sino) -->
-      <button class="icon-btn" id="btnReminders" data-tooltip-key="tooltipReminders">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn" id="btnReminders" data-tooltip-key="tooltipReminders" aria-label="Lembretes e Alarmes" aria-haspopup="dialog" aria-expanded="false" aria-controls="remindersOverlay">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
         </svg>
-        <span class="active-reminder-dot" id="reminderDot"></span>
+        <span class="active-reminder-dot" id="reminderDot" aria-hidden="true"></span>
       </button>
 
       <!-- Visibilidade & Modo Zen (Olho) -->
-      <button class="icon-btn header-btn-secondary" id="btnEyeVisibility" data-tooltip-key="tooltipEyeVisibility">
-        <svg id="eyeIconNormal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn header-btn-secondary" id="btnEyeVisibility" data-tooltip-key="tooltipEyeVisibility" aria-label="Visibilidade e Modo Zen" aria-haspopup="dialog" aria-expanded="false" aria-controls="eyePopover">
+        <svg aria-hidden="true" id="eyeIconNormal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
         </svg>
-        <svg id="eyeIconOff" style="display: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <svg aria-hidden="true" id="eyeIconOff" style="display: none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18"></path>
         </svg>
       </button>
 
       <!-- Fullscreen -->
-      <button class="icon-btn header-btn-secondary" id="btnFullscreen" data-tooltip-key="tooltipFullscreen">
-        <svg id="fsIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn header-btn-secondary" id="btnFullscreen" data-tooltip-key="tooltipFullscreen" aria-label="Tela cheia">
+        <svg aria-hidden="true" id="fsIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
         </svg>
       </button>
 
       <!-- Dimmer / Brilho -->
-      <button class="icon-btn header-btn-secondary" id="btnBrightness" data-tooltip-key="tooltipBrightness">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn header-btn-secondary" id="btnBrightness" data-tooltip-key="tooltipBrightness" aria-label="Modo noturno (brilho)" aria-pressed="false">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="5"></circle>
           <line x1="12" y1="1" x2="12" y2="3"></line>
           <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -112,16 +116,16 @@
       </button>
 
       <!-- Manter Tela Acesa (Wake Lock — abre popover com 3 modos) -->
-      <button class="icon-btn header-btn-secondary active" id="btnHeaderWakeLock" data-tooltip-key="tooltipHeaderWakeLock" aria-haspopup="menu" aria-expanded="false" aria-controls="wakePopover">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn header-btn-secondary active" id="btnHeaderWakeLock" data-tooltip-key="tooltipHeaderWakeLock" aria-label="Manter Tela Acesa" aria-haspopup="menu" aria-expanded="false" aria-controls="wakePopover">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"></path>
         </svg>
-        <span class="wake-status-dot" id="wakeStatusDot"></span>
+        <span class="wake-status-dot" id="wakeStatusDot" aria-hidden="true"></span>
       </button>
 
       <!-- Settings (Engrenagem) -->
-      <button class="icon-btn" id="btnSettings" data-tooltip-key="tooltipSettings">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <button type="button" class="icon-btn" id="btnSettings" data-tooltip-key="tooltipSettings" aria-label="Configurações" aria-haspopup="dialog" aria-expanded="false" aria-controls="settingsDrawer">
+        <svg aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
@@ -201,10 +205,10 @@
   </div>
 
   <!-- POPOVER DO MIXER DE SONS DE FOCO -->
-  <div class="sound-popover" id="soundPopover">
+  <div class="sound-popover" id="soundPopover" role="dialog" aria-modal="false" aria-labelledby="soundMixerTitle">
     <div class="sound-header">
       <span class="sound-title" id="soundMixerTitle">🎧 Sons de Foco & Ambiente</span>
-      <button class="btn-toggle-all-sounds" id="btnMuteAllSounds">Silenciar</button>
+      <button type="button" class="btn-toggle-all-sounds" id="btnMuteAllSounds">Silenciar</button>
     </div>
     <div class="sound-list">
       
@@ -214,7 +218,7 @@
           <span class="sound-item-name">🌧️ <span class="sound-lbl-rain">Chuva Suave</span></span>
           <span class="sound-vol-val" id="valRain">0%</span>
         </div>
-        <input type="range" class="sound-slider" id="sliderRain" min="0" max="100" value="0">
+        <input type="range" class="sound-slider" id="sliderRain" min="0" max="100" value="0" aria-label="Chuva Suave">
       </div>
 
       <!-- Lareira -->
@@ -223,7 +227,7 @@
           <span class="sound-item-name">🪵 <span class="sound-lbl-fire">Lareira / Crepitar</span></span>
           <span class="sound-vol-val" id="valFire">0%</span>
         </div>
-        <input type="range" class="sound-slider" id="sliderFire" min="0" max="100" value="0">
+        <input type="range" class="sound-slider" id="sliderFire" min="0" max="100" value="0" aria-label="Lareira / Crepitar">
       </div>
 
       <!-- Ondas do Mar -->
@@ -232,7 +236,7 @@
           <span class="sound-item-name">🌊 <span class="sound-lbl-waves">Ondas do Mar</span></span>
           <span class="sound-vol-val" id="valWaves">0%</span>
         </div>
-        <input type="range" class="sound-slider" id="sliderWaves" min="0" max="100" value="0">
+        <input type="range" class="sound-slider" id="sliderWaves" min="0" max="100" value="0" aria-label="Ondas do Mar">
       </div>
 
       <!-- Cafeteria -->
@@ -241,7 +245,7 @@
           <span class="sound-item-name">☕ <span class="sound-lbl-cafe">Ambiente Café</span></span>
           <span class="sound-vol-val" id="valCafe">0%</span>
         </div>
-        <input type="range" class="sound-slider" id="sliderCafe" min="0" max="100" value="0">
+        <input type="range" class="sound-slider" id="sliderCafe" min="0" max="100" value="0" aria-label="Ambiente Café">
       </div>
 
       <!-- Ruído Marrom (Foco Profundo) -->
@@ -250,18 +254,18 @@
           <span class="sound-item-name">🧠 <span class="sound-lbl-brown">Ruído Marrom (Foco)</span></span>
           <span class="sound-vol-val" id="valBrown">0%</span>
         </div>
-        <input type="range" class="sound-slider" id="sliderBrown" min="0" max="100" value="0">
+        <input type="range" class="sound-slider" id="sliderBrown" min="0" max="100" value="0" aria-label="Ruído Marrom (Foco)">
       </div>
 
     </div>
   </div>
 
   <!-- POPOVER DE VISIBILIDADE / MODO ZEN -->
-  <div class="eye-popover" id="eyePopover">
+  <div class="eye-popover" id="eyePopover" role="dialog" aria-modal="false" aria-labelledby="eyeMenuTitle">
     <div class="eye-popover-header">
       <span class="eye-popover-title" id="eyeMenuTitle">👁️ Visibilidade & Foco</span>
     </div>
-    <button class="btn-zen-mode" id="btnToggleZenMode">
+    <button type="button" class="btn-zen-mode" id="btnToggleZenMode" aria-pressed="false">
       ✨ <span id="lblZenBtnText">Modo Zen (Só Relógio)</span>
     </button>
     <div class="eye-toggle-list">
@@ -479,15 +483,15 @@
     <!-- Controles Flutuantes do Modo Pomodoro (Exibido apenas em Modo Pomodoro) -->
     <div class="pomodoro-controls-wrap" id="pomodoroControlsWrap">
       <div class="pomodoro-actions">
-        <button class="btn-pomodoro-main" id="btnPomodoroToggle">
-          <span id="pomoBtnIcon">▶</span>
+        <button type="button" class="btn-pomodoro-main" id="btnPomodoroToggle">
+          <span id="pomoBtnIcon" aria-hidden="true">▶</span>
           <span id="pomoBtnText">Iniciar Pomodoro</span>
         </button>
-        <button class="btn-pomodoro-sub" id="btnPomodoroReset" title="Reiniciar">
-          <span>🔄</span>
+        <button type="button" class="btn-pomodoro-sub" id="btnPomodoroReset" title="Reiniciar">
+          <span aria-hidden="true">🔄</span>
           <span id="pomoResetText">Reiniciar</span>
         </button>
-        <button type="button" class="btn-pomodoro-sub btn-pomodoro-stats" id="btnPomodoroStats" data-tooltip-key="tooltipStats" aria-haspopup="dialog" aria-controls="statsModalOverlay">
+        <button type="button" class="btn-pomodoro-sub btn-pomodoro-stats" id="btnPomodoroStats" data-tooltip-key="tooltipStats" aria-haspopup="dialog" aria-expanded="false" aria-controls="statsModalOverlay">
           <span>📊</span>
           <span id="btnPomodoroStatsText">Estatísticas</span>
         </button>
@@ -506,15 +510,15 @@
   </main>
 
   <!-- MINI DOCK RETRÔ NA BASE DA TELA -->
-  <nav class="bottom-dock" id="bottomDock">
-    <button class="dock-btn active" data-mode="clock" id="dockBtnClock">
-      <span>⏰</span> <span class="dock-lbl-clock">Relógio</span>
+  <nav class="bottom-dock" id="bottomDock" aria-label="Modos do relógio">
+    <button type="button" class="dock-btn active" data-mode="clock" id="dockBtnClock" aria-pressed="true">
+      <span aria-hidden="true">⏰</span> <span class="dock-lbl-clock">Relógio</span>
     </button>
-    <button class="dock-btn" data-mode="pomodoro" id="dockBtnPomodoro">
-      <span>⏳</span> <span class="dock-lbl-pomodoro">Pomodoro</span>
+    <button type="button" class="dock-btn" data-mode="pomodoro" id="dockBtnPomodoro" aria-pressed="false">
+      <span aria-hidden="true">⏳</span> <span class="dock-lbl-pomodoro">Pomodoro</span>
     </button>
-    <button class="dock-btn" data-mode="deadline" id="dockBtnDeadline">
-      <span>📅</span> <span class="dock-lbl-deadline">Deadline</span>
+    <button type="button" class="dock-btn" data-mode="deadline" id="dockBtnDeadline" aria-pressed="false">
+      <span aria-hidden="true">📅</span> <span class="dock-lbl-deadline">Deadline</span>
     </button>
     <span class="dock-divider" aria-hidden="true"></span>
     <button type="button" class="dock-btn dock-btn-scenes" id="btnScenes" data-tooltip-key="tooltipScenes" aria-haspopup="menu" aria-expanded="false" aria-controls="scenesPopover">
@@ -543,15 +547,15 @@
   </div>
 
   <!-- MODAL DO WORLD CLOCK COM MINI-MAPA MUNDI SVG REFINADO & BUSCA GLOBAL -->
-  <div class="map-modal-overlay" id="mapModalOverlay">
+  <div class="map-modal-overlay" id="mapModalOverlay" role="dialog" aria-modal="true" aria-labelledby="mapModalTitle">
     <div class="map-modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <span style="font-size: 19px;">🌍</span>
+          <span style="font-size: 19px;" aria-hidden="true">🌍</span>
           <h3 class="modal-title" id="mapModalTitle">World Clock — Escolha até 2 Cidades</h3>
         </div>
-        <button class="btn-close-modal" id="btnCloseMapModal">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <button type="button" class="btn-close-modal" id="btnCloseMapModal" aria-label="Fechar mapa mundial">
+          <svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
@@ -716,14 +720,14 @@
   </div>
 
   <!-- POPUP DE DISPARO DO ALARME -->
-  <div class="alarm-popup-overlay" id="alarmPopupOverlay">
+  <div class="alarm-popup-overlay" id="alarmPopupOverlay" role="alertdialog" aria-modal="true" aria-labelledby="alarmPopupTitle" aria-describedby="alarmPopupDesc">
     <div class="alarm-popup-card">
-      <div class="alarm-bell-anim">🔔</div>
+      <div class="alarm-bell-anim" aria-hidden="true">🔔</div>
       <h3 class="alarm-popup-title" id="alarmPopupTitle">Hora do Lembrete!</h3>
       <p class="alarm-popup-desc" id="alarmPopupDesc">O tempo programado chegou.</p>
       <div class="alarm-popup-actions">
-        <button class="btn-snooze" id="btnSnooze">Adiar 5 min</button>
-        <button class="btn-dismiss" id="btnDismiss">Dispensar</button>
+        <button type="button" class="btn-snooze" id="btnSnooze">Adiar 5 min</button>
+        <button type="button" class="btn-dismiss" id="btnDismiss">Dispensar</button>
       </div>
     </div>
   </div>
@@ -732,7 +736,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
   <!-- GAVETA LATERAL DE CONFIGURAÇÕES (ESTAÇÃO AGRUPADA — OPÇÃO 1) -->
-  <aside class="settings-drawer" id="settingsDrawer" aria-labelledby="settingsTitle">
+  <aside class="settings-drawer" id="settingsDrawer" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="drawer-header">
       <div class="drawer-header-meta">
         <span class="drawer-eyebrow" id="settingsEyebrow">FLIPCLOCK · PREFERÊNCIAS</span>
@@ -879,33 +883,33 @@
           <h3 class="drawer-group-title" id="settingsGroupThemes">Aparência &amp; Temas</h3>
           <span class="section-title sr-only-hint" id="clockTemplateTitle">Temas do Relógio</span>
         </div>
-        <div class="templates-list swatch-grid">
-          <div class="template-item active" data-theme="pure-dark">
-            <div class="template-preview pure-dark"><span>08</span></div>
+        <div class="templates-list swatch-grid" role="group" aria-labelledby="settingsGroupThemes">
+          <div class="template-item active" data-theme="pure-dark" role="button" tabindex="0" aria-pressed="true">
+            <div class="template-preview pure-dark" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNamePureDark">Pure Dark</span>
           </div>
-          <div class="template-item" data-theme="dark">
-            <div class="template-preview dark"><span>08</span></div>
+          <div class="template-item" data-theme="dark" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview dark" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNameDark">Dark</span>
           </div>
-          <div class="template-item" data-theme="light">
-            <div class="template-preview light"><span>08</span></div>
+          <div class="template-item" data-theme="light" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview light" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNameLight">Light</span>
           </div>
-          <div class="template-item" data-theme="green">
-            <div class="template-preview green"><span>08</span></div>
+          <div class="template-item" data-theme="green" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview green" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNameGreen">Green</span>
           </div>
-          <div class="template-item" data-theme="blue">
-            <div class="template-preview blue"><span>08</span></div>
+          <div class="template-item" data-theme="blue" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview blue" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNameBlue">Blue</span>
           </div>
-          <div class="template-item" data-theme="red">
-            <div class="template-preview red"><span>08</span></div>
+          <div class="template-item" data-theme="red" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview red" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNameRed">Red</span>
           </div>
-          <div class="template-item template-item-wide" data-theme="orange">
-            <div class="template-preview orange"><span>08</span></div>
+          <div class="template-item template-item-wide" data-theme="orange" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview orange" aria-hidden="true"><span>08</span></div>
             <span class="template-name" id="tmplNameOrange">Orange</span>
           </div>
         </div>
@@ -913,7 +917,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v19 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v20 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>

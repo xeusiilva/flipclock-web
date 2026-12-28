@@ -520,6 +520,7 @@
       renderStatsModal();
       overlay.classList.add('active');
       document.body.classList.add('modal-open');
+      window.FlipA11y?.syncAriaStates();
       document.getElementById('btnCloseStatsModal')?.focus();
     }
 
@@ -534,6 +535,7 @@
       if (!otherModalOpen) {
         document.body.classList.remove('modal-open');
       }
+      window.FlipA11y?.syncAriaStates();
       if (lastStatsTriggerEl && typeof lastStatsTriggerEl.focus === 'function') {
         lastStatsTriggerEl.focus();
       }
