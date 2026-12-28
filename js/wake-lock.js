@@ -28,13 +28,18 @@
         soundPopover?.classList.contains('open') ||
         eyePopover?.classList.contains('open') ||
         wakePopover?.classList.contains('open') ||
-        document.getElementById('scenesPopover')?.classList.contains('open')
+        document.getElementById('scenesPopover')?.classList.contains('open') ||
+        document.getElementById('mobileMoreSheet')?.classList.contains('open')
       );
       document.body.classList.toggle('popover-open', anyOpen);
     }
 
     function positionWakePopover() {
       if (!wakePopover || !btnHeaderWakeLock) return;
+      if (window.matchMedia('(max-width: 620px), (max-height: 500px) and (orientation: landscape)').matches) {
+        wakePopover.style.right = '';
+        return;
+      }
       const rect = btnHeaderWakeLock.getBoundingClientRect();
       const desiredRight = Math.max(12, Math.round(window.innerWidth - rect.right - 8));
       const maxRight = Math.max(12, window.innerWidth - Math.min(292, window.innerWidth - 24) - 12);

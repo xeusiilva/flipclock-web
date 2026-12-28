@@ -1133,6 +1133,15 @@
       if (document.getElementById('statsModalPrivacy')) document.getElementById('statsModalPrivacy').textContent = t.statsModalPrivacy;
       if (document.getElementById('btnCloseStatsModal')) document.getElementById('btnCloseStatsModal').setAttribute('aria-label', t.statsCloseLabel);
       if (document.getElementById('statsWeekTitle')) document.getElementById('statsWeekTitle').textContent = t.statsWeekTitle;
+      if (document.getElementById('mobileMoreTitle')) document.getElementById('mobileMoreTitle').textContent = t.moreControlsTitle;
+      if (document.getElementById('mobileMoreHint')) document.getElementById('mobileMoreHint').textContent = t.moreCloseHint;
+      if (document.getElementById('moreLblWorldClock')) document.getElementById('moreLblWorldClock').textContent = t.moreWorldClock;
+      if (document.getElementById('moreLblZen')) document.getElementById('moreLblZen').textContent = t.moreZen;
+      if (document.getElementById('moreLblBrightness')) document.getElementById('moreLblBrightness').textContent = t.moreBrightness;
+      if (document.getElementById('moreLblWake')) document.getElementById('moreLblWake').textContent = t.moreWake;
+      if (document.getElementById('moreLblFullscreen')) document.getElementById('moreLblFullscreen').textContent = t.moreFullscreen;
+      if (document.getElementById('moreLblPiP')) document.getElementById('moreLblPiP').textContent = t.morePiP;
+      if (document.getElementById('btnHeaderMore')) document.getElementById('btnHeaderMore').setAttribute('aria-label', t.moreControlsTitle);
       if (document.getElementById('statsWeekBars')) document.getElementById('statsWeekBars').setAttribute('aria-label', t.statsWeekAria);
       if (document.getElementById('statsTimelineTitle')) document.getElementById('statsTimelineTitle').textContent = t.statsTimelineTitle;
       if (document.getElementById('btnExportStatsJson')) document.getElementById('btnExportStatsJson').textContent = t.statsExportJson;
@@ -1765,22 +1774,163 @@
       setDisplayMode('pomodoro');
     });
 
-    // Auto-hide após 3.5s
+    // Menu "Mais controles" (Bottom Sheet mobile — delega cliques aos botões originais)
+    const btnHeaderMore = document.getElementById('btnHeaderMore');
+    const mobileMoreSheet = document.getElementById('mobileMoreSheet');
+    const mobileSheetBackdrop = document.getElementById('mobileSheetBackdrop');
+    const moreStatusDot = document.getElementById('moreStatusDot');
+    const mqMobileLandscape = window.matchMedia('(max-height: 500px) and (orientation: landscape)');
+    const mqMobileNarrow = window.matchMedia('(max-width: 620px)');
+
+    function isMobilePortrait() {
+      return mqMobileNarrow.matches && !mqMobileLandscape.matches;
+    }
+
+    function isMobileCompact() {
+      return mqMobileNarrow.matches || mqMobileLandscape.matches;
+    }
+
+    function syncMobileMoreTiles() {
+      const wakeActive = state.wakeLockMode && state.wakeLockMode !== 'off';
+      const dimActive = Boolean(state.isDimmed);
+      const zenActive = Boolean(state.isZenMode);
+      const fsActive = Boolean(document.fullscreenElement);
+      document.getElementById('moreTileWake')?.classList.toggle('active', wakeActive);
+      document.getElementById('moreTileBrightness')?.classList.toggle('active', dimActive);
+      document.getElementById('moreTileZen')?.classList.toggle('active', zenActive);
+      document.getElementById('moreTileFullscreen')?.classList.toggle('active', fsActive);
+      if (moreStatusDot) {
+        moreStatusDot.classList.toggle('show', wakeActive || dimActive || zenActive);
+      }
+    }
+
+    function closeMobileMoreSheet(returnFocus = false) {
+      if (!mobileMoreSheet) return;
+      mobileMoreSheet.classList.remove('open');
+      if (btnHeaderMore) btnHeaderMore.setAttribute('aria-expanded', 'false');
+      syncPopoverOpenClass();
+      if (returnFocus && btnHeaderMore) btnHeaderMore.focus();
+    }
+
+    function closeAllPopoversAndSheets() {
+      soundPopover?.classList.remove('open');
+      eyePopover?.classList.remove('open');
+      closeWakePopover(false);
+      if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
+      closeMobileMoreSheet(false);
+      syncPopoverOpenClass();
+    }
+
+    if (btnHeaderMore && mobileMoreSheet) {
+      btnHeaderMore.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !mobileMoreSheet.classList.contains('open');
+        if (willOpen) {
+          soundPopover?.classList.remove('open');
+          eyePopover?.classList.remove('open');
+          closeWakePopover(false);
+          if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
+          syncMobileMoreTiles();
+        }
+        mobileMoreSheet.classList.toggle('open', willOpen);
+        btnHeaderMore.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        syncPopoverOpenClass();
+      });
+
+      mobileMoreSheet.querySelectorAll('.mobile-more-tile').forEach((tile) => {
+        tile.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetId = tile.getAttribute('data-proxy-btn');
+          closeMobileMoreSheet(false);
+          const targetBtn = targetId ? document.getElementById(targetId) : null;
+          if (targetBtn) {
+            setTimeout(() => {
+              targetBtn.click();
+              syncMobileMoreTiles();
+            }, 0);
+          }
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (mobileMoreSheet.classList.contains('open') &&
+            !mobileMoreSheet.contains(e.target) &&
+            e.target !== btnHeaderMore &&
+            !btnHeaderMore.contains(e.target)) {
+          closeMobileMoreSheet(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && mobileMoreSheet.classList.contains('open')) {
+          closeMobileMoreSheet(true);
+        }
+      });
+    }
+
+    if (mobileSheetBackdrop) {
+      mobileSheetBackdrop.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeAllPopoversAndSheets();
+      });
+    }
+
+    ['btnSoundMixer', 'btnScenes', 'btnReminders', 'btnSettings'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('click', () => {
+        if (mobileMoreSheet?.classList.contains('open')) closeMobileMoreSheet(false);
+      });
+    });
+
+    // Auto-hide após 3.5s (no mobile: automático apenas em Paisagem; em Retrato fica visível até toque)
     let idleTimer = null;
+    function hasOpenOverlay() {
+      return (
+        settingsDrawer.classList.contains('open') ||
+        document.getElementById('remindersOverlay').classList.contains('active') ||
+        mapModalOverlay.classList.contains('active') ||
+        document.getElementById('statsModalOverlay')?.classList.contains('active') ||
+        soundPopover.classList.contains('open') ||
+        eyePopover?.classList.contains('open') ||
+        wakePopover?.classList.contains('open') ||
+        document.getElementById('scenesPopover')?.classList.contains('open') ||
+        mobileMoreSheet?.classList.contains('open')
+      );
+    }
+
     function resetIdleTimer() {
       document.body.classList.remove('idle');
       clearTimeout(idleTimer);
-      if (!settingsDrawer.classList.contains('open') && 
-          !document.getElementById('remindersOverlay').classList.contains('active') && 
-          !mapModalOverlay.classList.contains('active') && 
-          !soundPopover.classList.contains('open') &&
-          !eyePopover?.classList.contains('open') &&
-          !wakePopover?.classList.contains('open') &&
-          !document.getElementById('scenesPopover')?.classList.contains('open')) {
+      if (isMobilePortrait()) return;
+      if (!hasOpenOverlay()) {
         idleTimer = setTimeout(() => document.body.classList.add('idle'), 3500);
       }
     }
-    ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(evt => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+
+    ['mousemove', 'mousedown', 'keydown'].forEach(evt => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+    window.addEventListener('orientationchange', () => {
+      resetIdleTimer();
+      syncMobileMoreTiles();
+    }, { passive: true });
+    window.addEventListener('resize', () => {
+      if (isMobilePortrait()) {
+        clearTimeout(idleTimer);
+      }
+    }, { passive: true });
+
+    // No celular, tocar em área livre alterna mostrar/ocultar header e dock
+    document.addEventListener('click', (e) => {
+      if (!isMobileCompact() || hasOpenOverlay()) return;
+      if (e.target.closest('button, input, select, textarea, label, a, .header-bar, .bottom-dock, .sound-popover, .eye-popover, .wake-popover, .scenes-popover, .mobile-more-sheet, .settings-drawer, .modal-card, .map-modal-card, .stats-modal-card, .alarm-popup-card, .pomodoro-controls-wrap, .world-clock-chip, .deadline-badge, .weather-badge')) {
+        return;
+      }
+      if (document.body.classList.contains('idle')) {
+        resetIdleTimer();
+      } else {
+        clearTimeout(idleTimer);
+        document.body.classList.add('idle');
+      }
+    });
+
     resetIdleTimer();
 
     let toastTimer = null;
@@ -1803,6 +1953,7 @@
       initFocusStats();
       fetchWeather();
       syncVisibilityUI();
+      syncMobileMoreTiles();
       syncDeadlineModalUI();
       renderAlarmsList();
       updateReminderDot();

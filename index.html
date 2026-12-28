@@ -54,7 +54,7 @@
       </button>
 
       <!-- World Clock (Mapa Mundi) -->
-      <button class="icon-btn" id="btnWorldClock" data-tooltip-key="tooltipWorldClock">
+      <button class="icon-btn header-btn-secondary" id="btnWorldClock" data-tooltip-key="tooltipWorldClock">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10"></circle>
           <line x1="2" y1="12" x2="22" y2="12"></line>
@@ -63,7 +63,7 @@
       </button>
 
       <!-- Picture-in-Picture (PiP) -->
-      <button class="icon-btn" id="btnPiP" data-tooltip-key="tooltipPiP">
+      <button class="icon-btn header-btn-secondary" id="btnPiP" data-tooltip-key="tooltipPiP">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <rect x="2" y="3" width="20" height="14" rx="2"></rect>
           <rect x="11" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.3"></rect>
@@ -79,7 +79,7 @@
       </button>
 
       <!-- Visibilidade & Modo Zen (Olho) -->
-      <button class="icon-btn" id="btnEyeVisibility" data-tooltip-key="tooltipEyeVisibility">
+      <button class="icon-btn header-btn-secondary" id="btnEyeVisibility" data-tooltip-key="tooltipEyeVisibility">
         <svg id="eyeIconNormal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -90,14 +90,14 @@
       </button>
 
       <!-- Fullscreen -->
-      <button class="icon-btn" id="btnFullscreen" data-tooltip-key="tooltipFullscreen">
+      <button class="icon-btn header-btn-secondary" id="btnFullscreen" data-tooltip-key="tooltipFullscreen">
         <svg id="fsIcon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
         </svg>
       </button>
 
       <!-- Dimmer / Brilho -->
-      <button class="icon-btn" id="btnBrightness" data-tooltip-key="tooltipBrightness">
+      <button class="icon-btn header-btn-secondary" id="btnBrightness" data-tooltip-key="tooltipBrightness">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="5"></circle>
           <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -112,7 +112,7 @@
       </button>
 
       <!-- Manter Tela Acesa (Wake Lock — abre popover com 3 modos) -->
-      <button class="icon-btn active" id="btnHeaderWakeLock" data-tooltip-key="tooltipHeaderWakeLock" aria-haspopup="menu" aria-expanded="false" aria-controls="wakePopover">
+      <button class="icon-btn header-btn-secondary active" id="btnHeaderWakeLock" data-tooltip-key="tooltipHeaderWakeLock" aria-haspopup="menu" aria-expanded="false" aria-controls="wakePopover">
         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"></path>
         </svg>
@@ -126,8 +126,79 @@
           <circle cx="12" cy="12" r="3"></circle>
         </svg>
       </button>
+
+      <!-- Mais controles (exibido apenas no mobile / paisagem compacta) -->
+      <button type="button" class="icon-btn header-btn-more" id="btnHeaderMore" data-tooltip-key="tooltipHeaderMore" aria-label="Mais controles" aria-haspopup="menu" aria-expanded="false" aria-controls="mobileMoreSheet">
+        <svg fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="5" cy="12" r="2"></circle>
+          <circle cx="12" cy="12" r="2"></circle>
+          <circle cx="19" cy="12" r="2"></circle>
+        </svg>
+        <span class="more-status-dot" id="moreStatusDot" aria-hidden="true"></span>
+      </button>
     </div>
   </header>
+
+  <!-- Backdrop compartilhado para Bottom Sheets no mobile -->
+  <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" aria-hidden="true"></div>
+
+  <!-- Bottom Sheet "Mais controles" (mobile) — delega cliques aos botões originais -->
+  <div class="mobile-more-sheet" id="mobileMoreSheet" role="menu" aria-labelledby="mobileMoreTitle">
+    <div class="mobile-more-header">
+      <span class="mobile-more-title" id="mobileMoreTitle">Mais controles</span>
+      <span class="mobile-more-hint" id="mobileMoreHint">toque fora p/ fechar</span>
+    </div>
+    <div class="mobile-more-grid">
+      <button type="button" class="mobile-more-tile" data-proxy-btn="btnWorldClock" id="moreTileWorldClock" role="menuitem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" stroke-width="1.8"></circle>
+          <line x1="2" y1="12" x2="22" y2="12" stroke-width="1.8"></line>
+          <path stroke-width="1.8" d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+        </svg>
+        <span id="moreLblWorldClock">Fuso</span>
+      </button>
+      <button type="button" class="mobile-more-tile" data-proxy-btn="btnEyeVisibility" id="moreTileZen" role="menuitem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+        </svg>
+        <span id="moreLblZen">Modo Zen</span>
+      </button>
+      <button type="button" class="mobile-more-tile" data-proxy-btn="btnBrightness" id="moreTileBrightness" role="menuitem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="5" stroke-width="1.8"></circle>
+          <line x1="12" y1="1" x2="12" y2="3" stroke-width="1.8"></line>
+          <line x1="12" y1="21" x2="12" y2="23" stroke-width="1.8"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" stroke-width="1.8"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" stroke-width="1.8"></line>
+          <line x1="1" y1="12" x2="3" y2="12" stroke-width="1.8"></line>
+          <line x1="21" y1="12" x2="23" y2="12" stroke-width="1.8"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" stroke-width="1.8"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" stroke-width="1.8"></line>
+        </svg>
+        <span id="moreLblBrightness">Brilho</span>
+      </button>
+      <button type="button" class="mobile-more-tile" data-proxy-btn="btnHeaderWakeLock" id="moreTileWake" role="menuitem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M18 8h1a4 4 0 0 1 0 8h-1M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8zM6 1v3M10 1v3M14 1v3"></path>
+        </svg>
+        <span id="moreLblWake">Tela Acesa</span>
+      </button>
+      <button type="button" class="mobile-more-tile" data-proxy-btn="btnFullscreen" id="moreTileFullscreen" role="menuitem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+        </svg>
+        <span id="moreLblFullscreen">Tela Cheia</span>
+      </button>
+      <button type="button" class="mobile-more-tile" data-proxy-btn="btnPiP" id="moreTilePiP" role="menuitem">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2" stroke-width="1.8"></rect>
+          <rect x="11" y="9" width="8" height="6" rx="1" fill="currentColor" fill-opacity="0.3"></rect>
+        </svg>
+        <span id="moreLblPiP">PiP</span>
+      </button>
+    </div>
+  </div>
 
   <!-- POPOVER DO MIXER DE SONS DE FOCO -->
   <div class="sound-popover" id="soundPopover">
@@ -843,7 +914,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v12 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v13 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>

@@ -3282,3 +3282,397 @@
       position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px); background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255, 255, 255, 0.12); color: #f8fafc; padding: 9px 18px; border-radius: 8px; font-size: 13px; opacity: 0; pointer-events: none; transition: all 0.3s ease; z-index: 350;
     }
     .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* =========================================================
+       ADAPTAÇÃO MOBILE (SMARTPHONE — RETRATO & PAISAGEM)
+       Desktop e Excel WebView2 permanecem inalterados.
+       ========================================================= */
+    .header-btn-more,
+    .mobile-sheet-backdrop,
+    .mobile-more-sheet {
+      display: none;
+    }
+
+    .more-status-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success-green);
+      box-shadow: 0 0 8px var(--success-green);
+      display: none;
+    }
+    .more-status-dot.show {
+      display: block;
+    }
+
+    @media (max-width: 620px), (max-height: 500px) and (orientation: landscape) {
+      html,
+      body {
+        overscroll-behavior: contain;
+        min-height: 100vh;
+        min-height: 100dvh;
+      }
+
+      button,
+      .icon-btn,
+      .dock-btn,
+      .mobile-more-tile,
+      .pomo-pill,
+      .btn-pomodoro-main,
+      .btn-pomodoro-sub,
+      .tab-btn,
+      .preset-pill {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* Header limpo (Opção A): marca + 4 botões confortáveis >= 44px */
+      .header-bar {
+        height: auto;
+        min-height: 56px;
+        padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+        justify-content: space-between;
+      }
+      .brand-logo {
+        display: flex !important;
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .header-actions {
+        gap: 6px;
+      }
+      .header-btn-secondary {
+        display: none !important;
+      }
+      .header-btn-more {
+        display: flex;
+      }
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+      }
+      body[data-theme="light"] .icon-btn {
+        background: rgba(15, 23, 42, 0.05);
+        border-color: rgba(15, 23, 42, 0.1);
+      }
+      .icon-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+      .active-reminder-dot,
+      .more-status-dot {
+        top: 7px;
+        right: 7px;
+      }
+
+      /* Dock inferior legível e protegido pela safe-area */
+      .bottom-dock {
+        bottom: max(14px, env(safe-area-inset-bottom));
+        width: calc(100vw - max(20px, env(safe-area-inset-left) + env(safe-area-inset-right)));
+        max-width: 440px;
+        padding: 4px 5px;
+        gap: 4px;
+        justify-content: space-between;
+      }
+      .dock-btn {
+        flex: 1 1 0;
+        min-height: 44px;
+        padding: 8px 6px;
+        font-size: 12px;
+        gap: 4px;
+        justify-content: center;
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .dock-divider {
+        height: 20px;
+        margin: 0 1px;
+      }
+
+      /* Backdrop compartilhado dos Bottom Sheets */
+      .mobile-sheet-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.56);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+        z-index: 155;
+      }
+      body.popover-open .mobile-sheet-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* Todos os popovers viram Bottom Sheets acessíveis com o polegar */
+      .sound-popover,
+      .eye-popover,
+      .wake-popover,
+      .scenes-popover,
+      .mobile-more-sheet {
+        position: fixed !important;
+        top: auto !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 82dvh !important;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        border-radius: 22px 22px 0 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+        border-bottom: none !important;
+        padding: 12px max(18px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)) !important;
+        transform: translateY(104%) !important;
+        transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
+        z-index: 170 !important;
+        box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.72) !important;
+      }
+      .sound-popover::before,
+      .eye-popover::before,
+      .wake-popover::before,
+      .scenes-popover::before,
+      .mobile-more-sheet::before {
+        content: "";
+        display: block;
+        width: 38px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.24);
+        margin: 0 auto 12px;
+        flex-shrink: 0;
+      }
+      body[data-theme="light"] .sound-popover::before,
+      body[data-theme="light"] .eye-popover::before,
+      body[data-theme="light"] .wake-popover::before,
+      body[data-theme="light"] .scenes-popover::before,
+      body[data-theme="light"] .mobile-more-sheet::before {
+        background: rgba(15, 23, 42, 0.22);
+      }
+
+      .mobile-more-sheet {
+        display: none;
+        flex-direction: column;
+        gap: 10px;
+        background: var(--popover-bg);
+        border-top: 1px solid var(--ui-border);
+        opacity: 0;
+      }
+      .mobile-more-sheet.open {
+        display: flex;
+        opacity: 1;
+        transform: translateY(0) !important;
+      }
+      .sound-popover.open,
+      .eye-popover.open,
+      .wake-popover.open,
+      .scenes-popover.open {
+        opacity: 1 !important;
+        transform: translateY(0) !important;
+      }
+
+      .mobile-more-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .mobile-more-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--ui-text);
+      }
+      .mobile-more-hint {
+        font-size: 11.5px;
+        color: var(--ui-muted);
+      }
+      .mobile-more-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .mobile-more-tile {
+        min-height: 76px;
+        padding: 12px 8px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--ui-border);
+        color: var(--ui-text);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        cursor: pointer;
+        transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      }
+      .mobile-more-tile:active {
+        transform: scale(0.97);
+      }
+      .mobile-more-tile.active {
+        background: rgba(37, 99, 235, 0.18);
+        border-color: rgba(59, 130, 246, 0.5);
+        color: #93c5fd;
+      }
+      body[data-theme="light"] .mobile-more-tile {
+        background: rgba(15, 23, 42, 0.04);
+      }
+      body[data-theme="light"] .mobile-more-tile.active {
+        background: rgba(37, 99, 235, 0.12);
+        color: #1d4ed8;
+      }
+      .mobile-more-tile svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* Modais e Settings Drawer sem altura rígida desktop */
+      .settings-drawer {
+        height: 100vh;
+        height: 100dvh;
+        width: min(344px, 92vw);
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-right: env(safe-area-inset-right);
+      }
+      .modal-overlay {
+        padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      }
+      .modal-card {
+        max-height: calc(100dvh - 20px);
+      }
+      #remindersModal {
+        min-height: 0;
+      }
+      .map-modal-card {
+        max-height: calc(100dvh - 20px);
+      }
+      .stats-modal-card {
+        max-height: calc(100dvh - 20px);
+      }
+      .sound-slider {
+        height: 8px;
+      }
+      .sound-slider::-webkit-slider-thumb {
+        width: 22px;
+        height: 22px;
+      }
+      .wake-pop-opt,
+      .btn-zen-mode,
+      .eye-toggle-item,
+      .btn-submit-action,
+      .btn-snooze,
+      .btn-dismiss {
+        min-height: 44px;
+      }
+      .toast-msg {
+        bottom: calc(max(14px, env(safe-area-inset-bottom)) + 64px);
+        max-width: calc(100vw - 24px);
+        text-align: center;
+      }
+      .custom-tooltip {
+        display: none !important;
+      }
+    }
+
+    /* Retrato compacto (<= 420px): reforça legibilidade do dock e respiro */
+    @media (max-width: 420px) and (orientation: portrait) {
+      .clock-container {
+        padding-top: calc(56px + env(safe-area-inset-top) + 12px);
+        padding-bottom: calc(max(14px, env(safe-area-inset-bottom)) + 72px);
+        width: 100%;
+      }
+      .bottom-dock {
+        padding: 4px 5px;
+        gap: 3px;
+      }
+      .dock-btn {
+        font-size: 11.5px;
+        padding: 8px 4px;
+        gap: 3px;
+      }
+    }
+
+    @media (max-width: 375px) and (orientation: portrait) {
+      .dock-btn {
+        font-size: 11px;
+        padding: 8px 3px;
+        gap: 2px;
+      }
+      .dock-btn > span:first-child {
+        font-size: 12px;
+      }
+    }
+
+    /* Modo Paisagem (Smartphone deitado na mesa — "Relógio de Mesa") */
+    @media (max-height: 500px) and (orientation: landscape) {
+      :root {
+        --card-w: clamp(46px, 16.5vh, 84px);
+        --colon-w: clamp(10px, 2.6vh, 18px);
+      }
+      body {
+        padding: 0;
+      }
+      .header-bar {
+        min-height: 48px;
+        padding: max(6px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) 4px max(18px, env(safe-area-inset-left));
+      }
+      .icon-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .clock-container {
+        gap: 10px;
+        padding: max(10px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      }
+      .clock-display {
+        padding: 12px 18px 10px;
+        gap: 8px;
+        border-radius: 20px;
+      }
+      .clock-digits-row {
+        gap: clamp(8px, 2vh, 16px);
+      }
+      .clock-meta-row {
+        padding-top: 6px;
+        font-size: 12px;
+      }
+      .bottom-dock {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        max-width: 420px;
+      }
+      .dock-btn {
+        min-height: 38px;
+        padding: 6px 8px;
+      }
+      .world-clock-row {
+        gap: 6px;
+      }
+      .mobile-more-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .mobile-more-tile {
+        min-height: 68px;
+        padding: 10px 4px;
+        font-size: 11px;
+      }
+      .toast-msg {
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 54px);
+      }
+    }
