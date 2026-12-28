@@ -258,7 +258,8 @@
               const finishedMeta = shouldRecord ? {
                 sessionId: state.pomodoro.sessionId || null,
                 sessionStartedAt: state.pomodoro.sessionStartedAt || (nowEndMs - finishedFocusedSec * 1000),
-                durationSec: state.pomodoro.duration || finishedFocusedSec
+                durationSec: state.pomodoro.duration || finishedFocusedSec,
+                taskLabel: typeof getCurrentFocusTaskLabel === 'function' ? getCurrentFocusTaskLabel() : null
               } : null;
               state.pomodoro.isRunning = false;
               state.pomodoro.endTime = null;
@@ -524,13 +525,26 @@
       return false;
     }
 
-    // Atalhos globais seguros: 1/2/3 (modos), Z (Zen), Espaço (pausar/retomar), E/+ (+5 min)
+    // Atalhos globais seguros: 1/2/3 (modos), Z (Zen), Espaço (pausar/retomar), E/+ (+5 min),
+    // R (reiniciar Pomodoro), M (mutar master), F (tela cheia), S (mixer), C (cenas), T (estatísticas)
     document.addEventListener('keydown', (e) => {
-      if (document.getElementById('statsModalOverlay')?.classList.contains('active')) return;
+      const statsOv = document.getElementById('statsModalOverlay');
+      const keyLower = (e.key || '').toLowerCase();
+      if (statsOv?.classList.contains('active')) {
+        if (keyLower === 't' && !shouldIgnoreKeyboardShortcut(e)) {
+          e.preventDefault();
+          if (typeof closeStatsModal === 'function') closeStatsModal();
+        }
+        return;
+      }
       const isSpace = e.code === 'Space' || e.key === ' ';
       if (shouldIgnoreKeyboardShortcut(e, { blockButtons: isSpace })) return;
 
-      const keyLower = (e.key || '').toLowerCase();
+      const blockingModalOpen = Boolean(
+        document.querySelector('.modal-overlay.active, .map-modal-overlay.active, .reminders-overlay.active, .alarm-popup-overlay.active')
+      );
+      if (blockingModalOpen) return;
+
       if (e.key === '1') {
         setDisplayMode('clock');
       } else if (e.key === '2') {
@@ -544,6 +558,24 @@
         togglePomodoroRun();
       } else if (keyLower === 'e' || e.key === '+') {
         extendActiveTimerByMinutes(5);
+      } else if (keyLower === 'r' && state.mode === 'pomodoro') {
+        e.preventDefault();
+        resetPomodoro();
+      } else if (keyLower === 'm') {
+        e.preventDefault();
+        if (typeof toggleMuteMaster === 'function') toggleMuteMaster();
+      } else if (keyLower === 'f') {
+        e.preventDefault();
+        document.getElementById('btnFullscreen')?.click();
+      } else if (keyLower === 's') {
+        e.preventDefault();
+        document.getElementById('btnSoundMixer')?.click();
+      } else if (keyLower === 'c') {
+        e.preventDefault();
+        document.getElementById('btnScenes')?.click();
+      } else if (keyLower === 't') {
+        e.preventDefault();
+        if (typeof openStatsModal === 'function') openStatsModal(document.getElementById('btnPomodoroStats'));
       }
     });
 
@@ -1150,9 +1182,21 @@
     }
     applyFocusVisibility();
 
+    function getCurrentFocusTaskLabel() {
+      const el = document.getElementById('focusInput');
+      if (!el) return null;
+      const txt = el.value.trim().slice(0, 60);
+      return txt || null;
+    }
+
+    focusInput.addEventListener('input', () => {
+      if (typeof updatePomodoroTaskAndGoalUI === 'function') updatePomodoroTaskAndGoalUI();
+    });
+
     focusInput.addEventListener('change', () => {
       const val = focusInput.value.trim();
       localStorage.setItem('flip_daily_focus', JSON.stringify({ text: val, done: focusCheck.checked }));
+      if (typeof updatePomodoroTaskAndGoalUI === 'function') updatePomodoroTaskAndGoalUI();
     });
 
     focusCheck.addEventListener('change', () => {
@@ -1185,6 +1229,10 @@
     // IDIOMA & TOOLTIPS
     // =========================================================
     function applyLanguage(lang) {
+      const nextLang = (lang === 'en' || lang === 'pt')
+        ? lang
+        : ((state.lang === 'en' || state.lang === 'pt') ? state.lang : 'pt');
+      lang = nextLang;
       state.lang = lang;
       localStorage.setItem('flip_lang', lang);
       const t = i18n[lang] || i18n.pt;
@@ -1295,10 +1343,30 @@
       if (document.getElementById('statsWeekBars')) document.getElementById('statsWeekBars').setAttribute('aria-label', t.statsWeekAria);
       if (document.getElementById('statsTimelineTitle')) document.getElementById('statsTimelineTitle').textContent = t.statsTimelineTitle;
       if (document.getElementById('btnExportStatsJson')) document.getElementById('btnExportStatsJson').textContent = t.statsExportJson;
+      if (document.getElementById('btnImportStatsJson')) document.getElementById('btnImportStatsJson').textContent = t.statsImportJson;
+      if (document.getElementById('btnImportMerge')) document.getElementById('btnImportMerge').textContent = t.statsImportMerge;
+      if (document.getElementById('btnImportReplace')) document.getElementById('btnImportReplace').textContent = t.statsImportReplace;
+      if (document.getElementById('btnImportCancel')) document.getElementById('btnImportCancel').textContent = t.statsImportCancel;
+      if (document.getElementById('statsGoalTitle')) document.getElementById('statsGoalTitle').textContent = t.statsGoalTitle;
+      if (document.getElementById('btnGoalDec')) document.getElementById('btnGoalDec').setAttribute('aria-label', t.statsGoalDecAria);
+      if (document.getElementById('btnGoalInc')) document.getElementById('btnGoalInc').setAttribute('aria-label', t.statsGoalIncAria);
+      if (document.getElementById('inputDailyGoal')) document.getElementById('inputDailyGoal').setAttribute('aria-label', t.statsGoalInputAria);
+      if (document.getElementById('settingsGroupShortcuts')) document.getElementById('settingsGroupShortcuts').textContent = t.settingsGroupShortcuts;
+      if (document.getElementById('shortcutModes')) document.getElementById('shortcutModes').textContent = t.shortcutModes;
+      if (document.getElementById('shortcutSpace')) document.getElementById('shortcutSpace').textContent = t.shortcutSpace;
+      if (document.getElementById('shortcutReset')) document.getElementById('shortcutReset').textContent = t.shortcutReset;
+      if (document.getElementById('shortcutExtend')) document.getElementById('shortcutExtend').textContent = t.shortcutExtend;
+      if (document.getElementById('shortcutZen')) document.getElementById('shortcutZen').textContent = t.shortcutZen;
+      if (document.getElementById('shortcutMute')) document.getElementById('shortcutMute').textContent = t.shortcutMute;
+      if (document.getElementById('shortcutMixer')) document.getElementById('shortcutMixer').textContent = t.shortcutMixer;
+      if (document.getElementById('shortcutScenes')) document.getElementById('shortcutScenes').textContent = t.shortcutScenes;
+      if (document.getElementById('shortcutStats')) document.getElementById('shortcutStats').textContent = t.shortcutStats;
+      if (document.getElementById('shortcutFs')) document.getElementById('shortcutFs').textContent = t.shortcutFs;
       if (document.getElementById('btnExportStatsCsv')) document.getElementById('btnExportStatsCsv').textContent = t.statsExportCsv;
       if (document.getElementById('btnClearStats') && !(typeof clearStatsArmed !== 'undefined' && clearStatsArmed)) {
         document.getElementById('btnClearStats').textContent = t.statsClearAll;
       }
+      if (typeof updatePomodoroTaskAndGoalUI === 'function') updatePomodoroTaskAndGoalUI();
       if (typeof renderScenesPopover === 'function') renderScenesPopover();
       if (typeof renderStatsModal === 'function' && document.getElementById('statsModalOverlay')?.classList.contains('active')) {
         renderStatsModal();
@@ -1733,6 +1801,7 @@
           : ((i18n[state.lang] || i18n.pt).pomoCustomBtn || '⏱ + Custom');
       }
       if (typeof updatePomodoroChassisBadge === 'function') updatePomodoroChassisBadge();
+      if (typeof updatePomodoroTaskAndGoalUI === 'function') updatePomodoroTaskAndGoalUI();
     }
 
     function togglePomodoroRun() {
@@ -1792,7 +1861,8 @@
       recordPomodoroSession('interrupted', focusedSec, {
         sessionId: pomo.sessionId || null,
         sessionStartedAt: pomo.sessionStartedAt || (nowMs - focusedSec * 1000),
-        durationSec: pomo.duration || focusedSec
+        durationSec: pomo.duration || focusedSec,
+        taskLabel: typeof getCurrentFocusTaskLabel === 'function' ? getCurrentFocusTaskLabel() : null
       }, nowMs);
     }
 
@@ -2587,7 +2657,7 @@
           { id: 'alarmPopupOverlay', cls: 'active', close: null },
           { id: 'deadlineOverlay', cls: 'active', close: () => closeDeadlineModal(true) },
           { id: 'remindersOverlay', cls: 'active', close: () => closeRemindersModal(true) },
-          { id: 'statsModalOverlay', cls: 'active', close: null },
+          { id: 'statsModalOverlay', cls: 'active', close: () => { if (typeof closeStatsModal === 'function') closeStatsModal(); } },
           { id: 'mapModalOverlay', cls: 'active', close: () => { if (typeof closeWorldClockModal === 'function') closeWorldClockModal(true); } },
           { id: 'settingsDrawer', cls: 'open', close: () => closeSettings(true) },
           { id: 'pomoCustomPopover', cls: 'open', close: null },

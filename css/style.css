@@ -2213,24 +2213,24 @@
     body[data-theme="light"] .stats-timeline-item {
       background: rgba(15, 23, 42, 0.04);
     }
-    body[data-theme="light"] .stats-bar-fill.empty {
+    body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-bar-fill.empty {
       background: rgba(15, 23, 42, 0.12);
     }
-    body[data-theme="light"] .stats-tl-status.completed {
+    body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-tl-status.completed {
       color: #15803d;
     }
-    body[data-theme="light"] .stats-tl-status.interrupted {
+    body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-tl-status.interrupted {
       color: #b45309;
     }
-    body[data-theme="light"] .btn-stats-action {
+    body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .btn-stats-action {
       background: rgba(15, 23, 42, 0.05);
       color: #0f172a;
     }
-    body[data-theme="light"] .btn-stats-action.danger {
+    body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .btn-stats-action.danger {
       color: #b91c1c;
       background: rgba(239, 68, 68, 0.08);
     }
-    body[data-theme="light"] .btn-stats-action.danger.armed {
+    body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .btn-stats-action.danger.armed {
       color: #ffffff;
       background: #dc2626;
     }
@@ -4209,6 +4209,27 @@
       }
     }
 
+    @media (max-width: 430px) and (orientation: portrait) {
+      .bottom-dock {
+        max-width: calc(100vw - 16px);
+        padding: 4px 5px;
+        gap: 3px;
+        box-sizing: border-box;
+      }
+      .dock-btn {
+        font-size: 11.5px;
+        padding: 8px 6px;
+        gap: 3px;
+        flex: 0 1 auto;
+        min-width: 0;
+        white-space: nowrap;
+      }
+      .dock-divider {
+        margin: 0 1px;
+        flex: 0 0 auto;
+      }
+    }
+
     @media (max-width: 375px) and (orientation: portrait) {
       .dock-btn {
         font-size: 11px;
@@ -4665,3 +4686,378 @@
         transform: none !important;
       }
     }
+
+/* =========================================================
+   V22 — META DIÁRIA, TAREFA NO POMODORO, BACKUP JSON & ATALHOS
+   ========================================================= */
+.pomo-meta-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.pomo-goal-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(241, 245, 249, 0.92);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.pomo-goal-mini:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.pomo-goal-mini.goal-met {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(22, 163, 74, 0.16);
+  color: #bbf7d0;
+}
+
+.pomo-goal-mini-track {
+  width: 64px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  display: inline-block;
+}
+
+.pomo-goal-mini-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--primary-blue, #3b82f6);
+  transition: width 0.25s ease;
+}
+
+.pomo-goal-mini.goal-met .pomo-goal-mini-fill {
+  background: #22c55e;
+}
+
+.pomo-goal-mini-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+}
+
+.pomo-task-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 260px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(241, 245, 249, 0.9);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pomo-task-chip[hidden] {
+  display: none !important;
+}
+
+.stats-goal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  margin: 10px 0 12px;
+}
+
+.stats-goal-card.goal-met {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(22, 163, 74, 0.1);
+}
+
+.stats-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stats-goal-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: rgba(241, 245, 249, 0.92);
+}
+
+.stats-goal-card.goal-met .stats-goal-status {
+  color: #86efac;
+}
+
+.stats-goal-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.stats-goal-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--primary-blue, #3b82f6);
+  transition: width 0.25s ease;
+}
+
+.stats-goal-card.goal-met .stats-goal-fill {
+  background: #22c55e;
+}
+
+.stats-goal-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.stats-goal-step {
+  min-width: 40px;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-goal-step:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.stats-goal-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.stats-goal-input {
+  width: 52px;
+  border: 0;
+  background: transparent;
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.stats-goal-unit {
+  font-size: 0.7rem;
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.stats-tl-task {
+  display: inline-flex;
+  align-items: center;
+  max-width: 190px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(96, 165, 250, 0.28);
+  color: #dbeafe;
+  font-size: 0.68rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stats-import-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(59, 130, 246, 0.35);
+  background: rgba(30, 58, 138, 0.24);
+}
+
+.stats-import-preview[hidden] {
+  display: none !important;
+}
+
+.stats-import-summary {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.stats-import-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-stats-action.primary {
+  background: #1d4ed8;
+  border-color: #3b82f6;
+  color: #ffffff;
+}
+
+.btn-stats-action.primary:hover {
+  background: #1e40af;
+}
+
+.settings-shortcuts-group .shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.shortcut-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--ui-text-muted, rgba(226, 232, 240, 0.85));
+}
+
+.shortcut-item kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--ui-border, rgba(255, 255, 255, 0.2));
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ui-text, #f8fafc);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.67rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Overrides compartilhados para os 3 temas claros (light, paper, matcha) */
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .pomo-goal-mini,
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .pomo-task-chip {
+  background: rgba(15, 23, 42, 0.055);
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .pomo-goal-mini:hover {
+  background: rgba(15, 23, 42, 0.1);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .pomo-goal-mini-track {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .pomo-goal-mini.goal-met {
+  background: rgba(22, 163, 74, 0.14);
+  border-color: rgba(22, 163, 74, 0.42);
+  color: #14532d;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-card {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-card.goal-met {
+  background: rgba(22, 163, 74, 0.11);
+  border-color: rgba(22, 163, 74, 0.4);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-status {
+  color: #0f172a;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-card.goal-met .stats-goal-status {
+  color: #14532d;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-track {
+  background: rgba(15, 23, 42, 0.14);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-step {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-input-wrap {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-input,
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-goal-unit {
+  color: #0f172a;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-tl-task {
+  background: rgba(29, 78, 216, 0.11);
+  border-color: rgba(29, 78, 216, 0.3);
+  color: #1e3a8a;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-import-preview {
+  background: rgba(29, 78, 216, 0.08);
+  border-top-color: rgba(29, 78, 216, 0.32);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .stats-import-summary {
+  color: #0f172a;
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .shortcut-item {
+  color: rgba(15, 23, 42, 0.82);
+}
+
+body:is([data-theme="light"], [data-theme="paper"], [data-theme="matcha"]) .shortcut-item kbd {
+  background: rgba(15, 23, 42, 0.07);
+  border-color: rgba(15, 23, 42, 0.2);
+  color: #0f172a;
+}
+
+/* Touch targets confortáveis no mobile (v22 — Opção 4) */
+@media (max-width: 600px) {
+  .scene-action-btn,
+  .stats-goal-step,
+  .btn-stats-action,
+  .pomo-goal-mini {
+    min-height: 40px;
+  }
+
+  .scene-action-btn {
+    min-width: 36px;
+  }
+
+  .stats-actions {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}

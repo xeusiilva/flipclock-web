@@ -30,6 +30,7 @@
       brown: 0
     };
     let masterLevel = 80;
+    let lastMasterBeforeMute = 80;
     let activePreset = null;
     const noiseBufferCache = {};
     let suspendTimeout = null;
@@ -470,6 +471,7 @@
 
     function setMasterVolume(valPercent) {
       masterLevel = Math.max(0, Math.min(100, parseInt(valPercent, 10) || 0));
+      if (masterLevel > 0) lastMasterBeforeMute = masterLevel;
       const valEl = document.getElementById('valMaster');
       const slEl = document.getElementById('sliderMaster');
       if (valEl) valEl.textContent = `${masterLevel}%`;
@@ -478,6 +480,24 @@
         masterGain.gain.setTargetAtTime((masterLevel / 100) * 0.72, audioCtx.currentTime, 0.06);
       }
       saveSoundState();
+    }
+
+    function toggleMuteMaster() {
+      const t = (typeof i18n !== 'undefined' && i18n[state.lang]) || {};
+      if (masterLevel > 0) {
+        lastMasterBeforeMute = masterLevel;
+        setMasterVolume(0);
+        const msg = t.soundMasterMutedToast || (state.lang === 'en' ? 'Master muted (M)' : 'Master silenciado (M)');
+        if (typeof showToast === 'function') showToast(msg);
+        window.FlipA11y?.announce(msg);
+      } else {
+        const restore = lastMasterBeforeMute > 0 ? lastMasterBeforeMute : 80;
+        setMasterVolume(restore);
+        const tpl = t.soundMasterRestoredToast || (state.lang === 'en' ? 'Master restored: {v}%' : 'Master restaurado: {v}%');
+        const msg = tpl.replace('{v}', String(restore));
+        if (typeof showToast === 'function') showToast(msg);
+        window.FlipA11y?.announce(msg);
+      }
     }
 
     function syncPresetChips() {
@@ -571,6 +591,7 @@
       if (!saved) return;
       if (typeof saved.master === 'number') {
         masterLevel = Math.max(0, Math.min(100, Math.round(saved.master)));
+        if (masterLevel > 0) lastMasterBeforeMute = masterLevel;
         const slM = document.getElementById('sliderMaster');
         const vlM = document.getElementById('valMaster');
         if (slM) slM.value = String(masterLevel);
@@ -611,11 +632,15 @@
       }
       soundPopover.classList.toggle('open', willOpen);
       syncPopoverOpenClass();
+      window.FlipA11y?.syncAriaStates();
     });
 
     document.addEventListener('click', (e) => {
       if (!soundPopover.contains(e.target) && e.target !== btnSoundMixer) {
-        soundPopover.classList.remove('open');
-        syncPopoverOpenClass();
+        if (soundPopover.classList.contains('open')) {
+          soundPopover.classList.remove('open');
+          syncPopoverOpenClass();
+          window.FlipA11y?.syncAriaStates();
+        }
       }
     });

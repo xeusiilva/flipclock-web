@@ -1,5 +1,5 @@
 /* Flip Clock Online — Workstation Pro | Service Worker (Network-First HTML / SWR assets) */
-const CACHE_NAME = 'flipclock-web-v21';
+const CACHE_NAME = 'flipclock-web-v22';
 
 const PRECACHE_ASSETS = [
   './',

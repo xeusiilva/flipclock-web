@@ -520,6 +520,17 @@
           <span id="pomoCustomBtnText">⏱ + Custom</span>
         </button>
       </div>
+      <!-- Micro-indicadores discretos v22 (visíveis apenas no modo Pomodoro) -->
+      <div class="pomo-meta-strip" id="pomoMetaStrip">
+        <button type="button" class="pomo-goal-mini" id="pomoGoalMini" aria-label="Meta diária de foco">
+          <span class="pomo-goal-mini-label" id="pomoGoalMiniLabel">Meta</span>
+          <span class="pomo-goal-mini-track" aria-hidden="true">
+            <span class="pomo-goal-mini-fill" id="pomoGoalMiniFill"></span>
+          </span>
+          <span class="pomo-goal-mini-val" id="pomoGoalMiniVal">0/120m</span>
+        </button>
+        <span class="pomo-task-chip" id="pomoTaskChip" hidden></span>
+      </div>
     </div>
 
   </main>
@@ -937,10 +948,27 @@
           </div>
         </div>
       </section>
+
+      <!-- GRUPO 5: ATALHOS DE TECLADO (v22) -->
+      <section class="settings-group settings-shortcuts-group" aria-labelledby="settingsGroupShortcuts">
+        <h4 class="settings-group-title" id="settingsGroupShortcuts">Atalhos de Teclado</h4>
+        <div class="shortcuts-grid">
+          <div class="shortcut-item"><kbd>1–3</kbd> <span id="shortcutModes">Modos</span></div>
+          <div class="shortcut-item"><kbd>Space</kbd> <span id="shortcutSpace">Iniciar/Pausar</span></div>
+          <div class="shortcut-item"><kbd>R</kbd> <span id="shortcutReset">Reiniciar Pomo</span></div>
+          <div class="shortcut-item"><kbd>E</kbd> <span id="shortcutExtend">+5 min</span></div>
+          <div class="shortcut-item"><kbd>Z</kbd> <span id="shortcutZen">Modo Zen</span></div>
+          <div class="shortcut-item"><kbd>M</kbd> <span id="shortcutMute">Mutar áudio</span></div>
+          <div class="shortcut-item"><kbd>S</kbd> <span id="shortcutMixer">Mixer</span></div>
+          <div class="shortcut-item"><kbd>C</kbd> <span id="shortcutScenes">Cenas</span></div>
+          <div class="shortcut-item"><kbd>T</kbd> <span id="shortcutStats">Estatísticas</span></div>
+          <div class="shortcut-item"><kbd>F</kbd> <span id="shortcutFs">Tela cheia</span></div>
+        </div>
+      </section>
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v21 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v22 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>
@@ -958,6 +986,24 @@
       <div class="stats-modal-body">
         <div class="stats-col-left">
           <div class="stats-kpis" id="statsKpis"></div>
+          <!-- Meta diária configurável (v22) -->
+          <div class="stats-goal-card" id="statsGoalCard">
+            <div class="stats-goal-top">
+              <span class="stats-section-title" id="statsGoalTitle">Meta diária</span>
+              <span class="stats-goal-status" id="statsGoalStatus">0 / 120 min (0%)</span>
+            </div>
+            <div class="stats-goal-track" role="progressbar" id="statsGoalProgress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="statsGoalTitle">
+              <div class="stats-goal-fill" id="statsGoalFill"></div>
+            </div>
+            <div class="stats-goal-controls">
+              <button type="button" class="stats-goal-step" id="btnGoalDec" aria-label="Diminuir meta em 15 minutos">−15</button>
+              <label class="stats-goal-input-wrap" for="inputDailyGoal">
+                <input type="number" class="stats-goal-input" id="inputDailyGoal" min="15" max="720" step="5" value="120" aria-label="Meta diária em minutos">
+                <span class="stats-goal-unit">min</span>
+              </label>
+              <button type="button" class="stats-goal-step" id="btnGoalInc" aria-label="Aumentar meta em 15 minutos">+15</button>
+            </div>
+          </div>
           <div class="stats-section-head">
             <span class="stats-section-title" id="statsWeekTitle">Últimos 7 dias</span>
           </div>
@@ -971,9 +1017,20 @@
           <div class="stats-empty" id="statsEmptyState"></div>
         </div>
       </div>
+      <!-- Prévia inline de importação JSON (v22) -->
+      <div class="stats-import-preview" id="statsImportPreview" hidden aria-live="polite">
+        <div class="stats-import-summary" id="statsImportSummary"></div>
+        <div class="stats-import-btns">
+          <button type="button" class="btn-stats-action primary" id="btnImportMerge">Mesclar</button>
+          <button type="button" class="btn-stats-action danger" id="btnImportReplace">Substituir tudo</button>
+          <button type="button" class="btn-stats-action" id="btnImportCancel">Cancelar</button>
+        </div>
+      </div>
       <div class="stats-modal-footer">
         <div class="stats-actions">
           <button type="button" class="btn-stats-action" id="btnExportStatsJson">⬇ JSON</button>
+          <button type="button" class="btn-stats-action" id="btnImportStatsJson">⬆ Importar</button>
+          <input type="file" id="inputImportStatsJson" accept=".json,application/json" hidden>
           <button type="button" class="btn-stats-action" id="btnExportStatsCsv">⬇ CSV</button>
           <button type="button" class="btn-stats-action danger" id="btnClearStats">Limpar tudo</button>
         </div>

@@ -124,7 +124,10 @@
         showFocus: Boolean(raw.showFocus),
         showDate: Boolean(raw.showDate),
         wakeLockMode,
-        sound: sanitizeSoundMap(raw.sound)
+        sound: sanitizeSoundMap(raw.sound),
+        masterVolume: (raw.masterVolume !== null && raw.masterVolume !== undefined && Number.isFinite(Number(raw.masterVolume)))
+          ? clampInt(raw.masterVolume, 0, 100, 80)
+          : null
       };
     }
 
@@ -184,7 +187,11 @@
       const activeAudio = SCENE_SOUND_KEYS.some(k => (scene.sound?.[k] || 0) > 0);
       const parts = [modeLbl];
       if (scene.zenMode) parts.push('Zen');
-      parts.push(activeAudio ? '♪' : (state.lang === 'pt' ? 'Silêncio' : 'Mute'));
+      if (activeAudio) {
+        parts.push(scene.masterVolume !== null && scene.masterVolume !== undefined ? `♪ ${scene.masterVolume}%` : '♪');
+      } else {
+        parts.push(state.lang === 'pt' ? 'Silêncio' : 'Mute');
+      }
       return parts.join(' · ');
     }
 
@@ -242,7 +249,8 @@
         showFocus: state.showFocus,
         showDate: state.showDate,
         wakeLockMode: state.wakeLockMode,
-        sound
+        sound,
+        masterVolume: typeof masterLevel === 'number' ? clampInt(masterLevel, 0, 100, 80) : 80
       }, false);
     }
 
@@ -294,7 +302,14 @@
       // 4. Modo do visor (modo silencioso para 1 único toast consolidado)
       setDisplayMode(normalized.mode, { silent: true });
 
-      // 5. Mixer de áudio offline
+      // 5. Mixer de áudio offline (+ Volume Master opcional da cena)
+      if (normalized.masterVolume !== null && normalized.masterVolume !== undefined && typeof setMasterVolume === 'function') {
+        try {
+          setMasterVolume(normalized.masterVolume);
+        } catch (e) {
+          console.warn('[FlipClock] Volume master indisponível:', e);
+        }
+      }
       applyMixerVolumes(normalized.sound);
 
       // 6. Wake Lock (fallback silencioso)
