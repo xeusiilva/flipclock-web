@@ -210,6 +210,21 @@
       <span class="sound-title" id="soundMixerTitle">🎧 Sons de Foco & Ambiente</span>
       <button type="button" class="btn-toggle-all-sounds" id="btnMuteAllSounds">Silenciar</button>
     </div>
+    <div class="sound-presets" role="group" aria-label="Presets de áudio">
+      <button type="button" class="sound-preset-chip" data-preset="focus" id="presetFocus">Foco</button>
+      <button type="button" class="sound-preset-chip" data-preset="rain" id="presetRain">Chuva</button>
+      <button type="button" class="sound-preset-chip" data-preset="cafe" id="presetCafe">Café</button>
+      <button type="button" class="sound-preset-chip" data-preset="beach" id="presetBeach">Praia</button>
+      <button type="button" class="sound-preset-chip" data-preset="fire" id="presetFire">Lareira</button>
+    </div>
+    <div class="sound-master-row">
+      <div class="sound-item-top">
+        <span class="sound-item-name sound-master-label" id="lblSoundMaster">Volume Master</span>
+        <span class="sound-vol-val" id="valMaster">80%</span>
+      </div>
+      <input type="range" class="sound-slider sound-slider-master" id="sliderMaster" min="0" max="100" value="80" aria-label="Volume Master">
+    </div>
+    <div class="sound-resume-hint" id="soundResumeHint" hidden>Toque em um preset ou slider para retomar o áudio salvo.</div>
     <div class="sound-list">
       
       <!-- Chuva -->
@@ -883,41 +898,49 @@
           <h3 class="drawer-group-title" id="settingsGroupThemes">Aparência &amp; Temas</h3>
           <span class="section-title sr-only-hint" id="clockTemplateTitle">Temas do Relógio</span>
         </div>
-        <div class="templates-list swatch-grid" role="group" aria-labelledby="settingsGroupThemes">
+        <div class="templates-list swatch-grid swatch-grid-9" role="group" aria-labelledby="settingsGroupThemes">
           <div class="template-item active" data-theme="pure-dark" role="button" tabindex="0" aria-pressed="true">
             <div class="template-preview pure-dark" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNamePureDark">Pure Dark</span>
+            <span class="template-name" id="tmplNamePureDark">OLED Black</span>
           </div>
           <div class="template-item" data-theme="dark" role="button" tabindex="0" aria-pressed="false">
             <div class="template-preview dark" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNameDark">Dark</span>
+            <span class="template-name" id="tmplNameDark">Studio Dark</span>
           </div>
           <div class="template-item" data-theme="light" role="button" tabindex="0" aria-pressed="false">
             <div class="template-preview light" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNameLight">Light</span>
+            <span class="template-name" id="tmplNameLight">Crisp Light</span>
           </div>
-          <div class="template-item" data-theme="green" role="button" tabindex="0" aria-pressed="false">
-            <div class="template-preview green" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNameGreen">Green</span>
+          <div class="template-item" data-theme="braun" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview braun" aria-hidden="true"><span>08</span></div>
+            <span class="template-name" id="tmplNameBraun">Braun 1978</span>
           </div>
-          <div class="template-item" data-theme="blue" role="button" tabindex="0" aria-pressed="false">
-            <div class="template-preview blue" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNameBlue">Blue</span>
+          <div class="template-item" data-theme="paper" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview paper" aria-hidden="true"><span>08</span></div>
+            <span class="template-name" id="tmplNamePaper">Warm Paper</span>
           </div>
-          <div class="template-item" data-theme="red" role="button" tabindex="0" aria-pressed="false">
-            <div class="template-preview red" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNameRed">Red</span>
+          <div class="template-item" data-theme="amber" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview amber" aria-hidden="true"><span>08</span></div>
+            <span class="template-name" id="tmplNameAmber">Amber CRT</span>
           </div>
-          <div class="template-item template-item-wide" data-theme="orange" role="button" tabindex="0" aria-pressed="false">
-            <div class="template-preview orange" aria-hidden="true"><span>08</span></div>
-            <span class="template-name" id="tmplNameOrange">Orange</span>
+          <div class="template-item" data-theme="nordic" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview nordic" aria-hidden="true"><span>08</span></div>
+            <span class="template-name" id="tmplNameNordic">Nordic Frost</span>
+          </div>
+          <div class="template-item" data-theme="matcha" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview matcha" aria-hidden="true"><span>08</span></div>
+            <span class="template-name" id="tmplNameMatcha">Matcha</span>
+          </div>
+          <div class="template-item" data-theme="espresso" role="button" tabindex="0" aria-pressed="false">
+            <div class="template-preview espresso" aria-hidden="true"><span>08</span></div>
+            <span class="template-name" id="tmplNameEspresso">Espresso</span>
           </div>
         </div>
       </section>
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v20 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v21 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>

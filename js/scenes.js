@@ -5,7 +5,8 @@
     const SCENES_STORAGE_KEY = 'flip_scenes';
     const MAX_CUSTOM_SCENES = 3;
     const VALID_SCENE_MODES = ['clock', 'pomodoro', 'deadline'];
-    const VALID_SCENE_THEMES = ['pure-dark', 'dark', 'light', 'green', 'blue', 'red', 'orange'];
+    const VALID_SCENE_THEMES = ['pure-dark', 'dark', 'light', 'braun', 'paper', 'amber', 'nordic', 'matcha', 'espresso'];
+    const LEGACY_SCENE_THEME_MAP = { green: 'matcha', blue: 'nordic', red: 'espresso', orange: 'braun' };
     const VALID_WAKE_MODES = ['off', 'native', 'video'];
     const SCENE_SOUND_KEYS = ['rain', 'fire', 'waves', 'cafe', 'brown'];
 
@@ -188,12 +189,15 @@
     }
 
     function applyThemeQuietly(theme) {
-      const nextTheme = VALID_SCENE_THEMES.includes(theme) ? theme : 'pure-dark';
+      const mapped = LEGACY_SCENE_THEME_MAP[theme] || theme;
+      const nextTheme = VALID_SCENE_THEMES.includes(mapped) ? mapped : 'pure-dark';
       state.theme = nextTheme;
       document.body.setAttribute('data-theme', nextTheme);
       localStorage.setItem('flip_theme', nextTheme);
       document.querySelectorAll('.template-item').forEach(item => {
-        item.classList.toggle('active', item.dataset.theme === nextTheme);
+        const isCurrent = item.dataset.theme === nextTheme;
+        item.classList.toggle('active', isCurrent);
+        item.setAttribute('aria-pressed', String(isCurrent));
       });
     }
 

@@ -34,9 +34,21 @@
       ? savedWakeLastRaw
       : (initialWakeMode === 'video' ? 'video' : 'native');
 
+    const LEGACY_THEME_MAP = { green: 'matcha', blue: 'nordic', red: 'espresso', orange: 'braun' };
+    const VALID_THEMES = ['pure-dark', 'dark', 'light', 'braun', 'paper', 'amber', 'nordic', 'matcha', 'espresso'];
+    function normalizeThemeId(id) {
+      const mapped = LEGACY_THEME_MAP[id] || id;
+      return VALID_THEMES.includes(mapped) ? mapped : 'pure-dark';
+    }
+    const rawSavedTheme = localStorage.getItem('flip_theme') || 'pure-dark';
+    const initialTheme = normalizeThemeId(rawSavedTheme);
+    if (initialTheme !== rawSavedTheme) {
+      try { localStorage.setItem('flip_theme', initialTheme); } catch (e) {}
+    }
+
     const state = {
       lang: savedLang,
-      theme: localStorage.getItem('flip_theme') || 'pure-dark',
+      theme: initialTheme,
       mode: localStorage.getItem('flip_display_mode') || 'clock', // 'clock' | 'pomodoro' | 'deadline'
       is24Hour: defaultIs24H,
       showSeconds: localStorage.getItem('flip_show_seconds') !== 'false',
@@ -1228,10 +1240,19 @@
       document.getElementById('tmplNamePureDark').textContent = t.tmplPureDark;
       document.getElementById('tmplNameDark').textContent = t.tmplDark;
       document.getElementById('tmplNameLight').textContent = t.tmplLight;
-      document.getElementById('tmplNameGreen').textContent = t.tmplGreen;
-      document.getElementById('tmplNameBlue').textContent = t.tmplBlue;
-      document.getElementById('tmplNameRed').textContent = t.tmplRed;
-      document.getElementById('tmplNameOrange').textContent = t.tmplOrange;
+      if (document.getElementById('tmplNameBraun')) document.getElementById('tmplNameBraun').textContent = t.tmplBraun;
+      if (document.getElementById('tmplNamePaper')) document.getElementById('tmplNamePaper').textContent = t.tmplPaper;
+      if (document.getElementById('tmplNameAmber')) document.getElementById('tmplNameAmber').textContent = t.tmplAmber;
+      if (document.getElementById('tmplNameNordic')) document.getElementById('tmplNameNordic').textContent = t.tmplNordic;
+      if (document.getElementById('tmplNameMatcha')) document.getElementById('tmplNameMatcha').textContent = t.tmplMatcha;
+      if (document.getElementById('tmplNameEspresso')) document.getElementById('tmplNameEspresso').textContent = t.tmplEspresso;
+      if (document.getElementById('lblSoundMaster')) document.getElementById('lblSoundMaster').textContent = t.soundMasterLabel;
+      if (document.getElementById('soundResumeHint')) document.getElementById('soundResumeHint').textContent = t.soundResumeHint;
+      if (document.getElementById('presetFocus')) document.getElementById('presetFocus').textContent = t.soundPresetFocus;
+      if (document.getElementById('presetRain')) document.getElementById('presetRain').textContent = t.soundPresetRain;
+      if (document.getElementById('presetCafe')) document.getElementById('presetCafe').textContent = t.soundPresetCafe;
+      if (document.getElementById('presetBeach')) document.getElementById('presetBeach').textContent = t.soundPresetBeach;
+      if (document.getElementById('presetFire')) document.getElementById('presetFire').textContent = t.soundPresetFire;
 
       const elDeadlineTitle = document.getElementById('deadlineModalTitle');
       if (elDeadlineTitle) elDeadlineTitle.textContent = t.deadlineModalTitle;
