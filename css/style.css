@@ -217,10 +217,8 @@
       pointer-events: none;
     }
 
-    /* Auto-hide de elementos secundários ao parar o mouse (quando ativado) */
+    /* Auto-hide apenas de elementos fora do chassi do relógio ao parar o mouse (quando ativado) */
     body.idle.auto-hide-widgets:not(.drawer-open):not(.modal-open):not(.popover-open) .info-row,
-    body.idle.auto-hide-widgets:not(.drawer-open):not(.modal-open):not(.popover-open) .world-clock-row,
-    body.idle.auto-hide-widgets:not(.drawer-open):not(.modal-open):not(.popover-open) .daily-focus-wrap,
     body.idle.auto-hide-widgets:not(.drawer-open):not(.modal-open):not(.popover-open) .pomodoro-controls-wrap {
       opacity: 0;
       transform: translateY(12px);
