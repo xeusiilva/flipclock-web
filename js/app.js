@@ -1073,6 +1073,7 @@
       document.getElementById('dateLabel').textContent = t.dateLabel;
       document.getElementById('weatherLabel').textContent = t.weatherLabel;
       document.getElementById('focusLabel').textContent = t.focusLabel;
+      if (document.getElementById('focusRibbonTag')) document.getElementById('focusRibbonTag').textContent = t.focusRibbonTag;
       document.getElementById('wakeLockLabel').textContent = t.wakeLockLabel;
       if (document.getElementById('wakePopoverTitle')) document.getElementById('wakePopoverTitle').textContent = t.wakeLockLabel;
       if (document.getElementById('wakeOptOffTitle')) document.getElementById('wakeOptOffTitle').textContent = t.wakePopOffTitle;

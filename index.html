@@ -436,13 +436,26 @@
 
       </div>
 
-      <!-- Data & Clima integrados ao chassi do relógio (sempre visíveis quando ativados) -->
+      <!-- Data, Clima & World Clock integrados ao chassi do relógio (Faixa 1) -->
       <div class="clock-meta-row" id="clockMetaRow">
-        <div class="date-display" id="dateDisplay">Carregando data...</div>
-        <div class="weather-badge" id="weatherBadge" data-tooltip-key="tooltipWeather">
-          <span id="weatherIcon">⛅</span>
-          <span id="weatherText">Carregando clima...</span>
+        <div class="clock-meta-left" id="clockMetaLeft">
+          <div class="date-display" id="dateDisplay">Carregando data...</div>
+          <div class="weather-badge" id="weatherBadge" data-tooltip-key="tooltipWeather">
+            <span id="weatherIcon">⛅</span>
+            <span id="weatherText">Carregando clima...</span>
+          </div>
         </div>
+        <!-- World Clock Chips (Até 2 países selecionados) -->
+        <div class="world-clock-row" id="worldClockRow">
+          <!-- Chips gerados dinamicamente -->
+        </div>
+      </div>
+
+      <!-- Foco do Dia integrado como fita inferior do chassi (Faixa 2) -->
+      <div class="daily-focus-wrap" id="dailyFocusWrap">
+        <input type="checkbox" class="focus-check" id="focusCheck">
+        <span class="focus-ribbon-tag" id="focusRibbonTag">Foco</span>
+        <input type="text" class="focus-input" id="focusInput" placeholder="Qual é o seu foco principal hoje?">
       </div>
 
     </div>
@@ -477,17 +490,6 @@
         <span id="deadlineBadgeIcon">⏳</span>
         <span id="deadlineBadgeText">Prazo Ativo</span>
       </div>
-    </div>
-
-    <!-- World Clock Chips (Até 2 países selecionados) -->
-    <div class="world-clock-row" id="worldClockRow">
-      <!-- Chips gerados dinamicamente -->
-    </div>
-
-    <!-- Foco do Dia (Momentum Style) -->
-    <div class="daily-focus-wrap" id="dailyFocusWrap">
-      <input type="checkbox" class="focus-check" id="focusCheck">
-      <input type="text" class="focus-input" id="focusInput" placeholder="Qual é o seu foco principal hoje?">
     </div>
 
   </main>
@@ -914,7 +916,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v13 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v14 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>
