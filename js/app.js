@@ -148,7 +148,11 @@
         groupSeconds: document.getElementById('groupSeconds'),
         pomoWrap: document.getElementById('pomodoroControlsWrap'),
         deadlineBadge: document.getElementById('deadlineBadge'),
-        deadlineBadgeText: document.getElementById('deadlineBadgeText')
+        deadlineBadgeText: document.getElementById('deadlineBadgeText'),
+        pomoChassisBadge: document.getElementById('pomoChassisBadge'),
+        pomoChassisBadgeIcon: document.getElementById('pomoChassisBadgeIcon'),
+        pomoChassisBadgeText: document.getElementById('pomoChassisBadgeText'),
+        pomoChassisProgressFill: document.getElementById('pomoChassisProgressFill')
       };
       return clockDom;
     }
@@ -374,6 +378,7 @@
         state.lastDigits = { ...next };
         updateDateDisplay(now);
         updateDeadlineBadge(now);
+        updatePomodoroChassisBadge();
         return;
       }
 
@@ -393,6 +398,7 @@
       // Atualiza World Clock, Deadline Badge e verifica alarmes pontuais
       updateWorldClockDisplays();
       updateDeadlineBadge(now);
+      updatePomodoroChassisBadge();
       checkAlarms(now);
     }
 
@@ -606,15 +612,81 @@
       }
     }
 
+    function updatePomodoroChassisBadge() {
+      const {
+        pomoChassisBadge: badge,
+        pomoChassisBadgeIcon: iconEl,
+        pomoChassisBadgeText: textEl,
+        pomoChassisProgressFill: fillEl
+      } = getClockDom();
+      if (!badge || !iconEl || !textEl) return;
+
+      const pomo = state.pomodoro;
+      const duration = pomo ? Number(pomo.duration || 0) : 0;
+      const remaining = pomo ? Math.max(0, Number(pomo.remaining || 0)) : 0;
+      const isRunning = Boolean(pomo && pomo.isRunning);
+      const isPaused = Boolean(pomo && !isRunning && remaining > 0 && remaining < duration);
+
+      if (!pomo || duration <= 0 || (!isRunning && !isPaused)) {
+        badge.classList.remove('visible', 'is-running', 'is-paused', 'is-break');
+        if (fillEl) fillEl.style.width = '0%';
+        return;
+      }
+
+      const t = i18n[state.lang] || i18n.pt;
+      const mins = Math.floor(remaining / 60);
+      const secs = Math.floor(remaining % 60);
+      const mmss = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      const isBreak = duration === 5 * 60 || duration === 15 * 60;
+      const statusLabel = isRunning
+        ? (isBreak ? (t.pomoBadgeBreak || 'Pausa') : (t.pomoBadgeFocus || 'Foco'))
+        : (t.pomoBadgePaused || 'Pausado');
+
+      badge.classList.add('visible');
+      badge.classList.toggle('is-running', isRunning);
+      badge.classList.toggle('is-paused', isPaused);
+      badge.classList.toggle('is-break', isRunning && isBreak);
+
+      iconEl.textContent = isRunning ? (isBreak ? '☕' : '🍅') : '⏸';
+      textEl.textContent = `${statusLabel} · ${mmss}`;
+
+      if (fillEl) {
+        const pct = Math.min(100, Math.max(0, ((duration - remaining) / duration) * 100));
+        fillEl.style.width = `${pct.toFixed(1)}%`;
+      }
+    }
+
     const inputDeadlineDateTime = document.getElementById('inputDeadlineDateTime');
     const inputDeadlineTitle = document.getElementById('inputDeadlineTitle');
     const btnActivateDeadline = document.getElementById('btnActivateDeadline');
     const btnCancelDeadline = document.getElementById('btnCancelDeadline');
     const deadlineBadge = document.getElementById('deadlineBadge');
+    const pomoChassisBadge = document.getElementById('pomoChassisBadge');
     const switchDeadlineSound = document.getElementById('switchDeadlineSound');
 
     if (deadlineBadge) {
-      deadlineBadge.addEventListener('click', openDeadlineModal);
+      deadlineBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openDeadlineModal();
+      });
+      deadlineBadge.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          openDeadlineModal();
+        }
+      });
+    }
+
+    if (pomoChassisBadge) {
+      pomoChassisBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.mode !== 'pomodoro') {
+          setDisplayMode('pomodoro');
+        } else {
+          togglePomodoroRun();
+        }
+      });
     }
 
     // Inicializa input com amanhã às 18:00
@@ -1607,6 +1679,7 @@
           ? `⏱ ${curMins} min`
           : ((i18n[state.lang] || i18n.pt).pomoCustomBtn || '⏱ + Custom');
       }
+      if (typeof updatePomodoroChassisBadge === 'function') updatePomodoroChassisBadge();
     }
 
     function togglePomodoroRun() {
@@ -1818,13 +1891,36 @@
       if (window.matchMedia('(max-width: 620px), (max-height: 500px) and (orientation: landscape)').matches) {
         pomoCustomPopover.style.top = '';
         pomoCustomPopover.style.left = '';
+        pomoCustomPopover.removeAttribute('data-placement');
         return;
       }
       const btnRect = btnPomoCustom.getBoundingClientRect();
       const popW = pomoCustomPopover.offsetWidth || 268;
       const popH = pomoCustomPopover.offsetHeight || 200;
-      const left = Math.min(window.innerWidth - popW - 12, Math.max(12, btnRect.right - popW));
-      const top = Math.max(12, btnRect.top - popH - 12);
+      const dockEl = document.getElementById('bottomDock');
+      const dockTop = dockEl ? dockEl.getBoundingClientRect().top : window.innerHeight - 72;
+      const margin = 12;
+
+      let left = 0;
+      let top = 0;
+      let placement = 'top';
+
+      // Preferência desktop: abrir à direita do chip "+ Custom" (evita cobrir chassi e botões)
+      if (btnRect.right + margin + popW <= window.innerWidth - margin) {
+        placement = 'right';
+        left = btnRect.right + margin;
+        top = Math.min(dockTop - popH - margin, Math.max(margin, btnRect.bottom - popH + 6));
+      } else if (btnRect.bottom + margin + popH <= dockTop - margin) {
+        placement = 'bottom';
+        left = Math.min(window.innerWidth - popW - margin, Math.max(margin, btnRect.right - popW));
+        top = btnRect.bottom + margin;
+      } else {
+        placement = 'top';
+        left = Math.min(window.innerWidth - popW - margin, Math.max(margin, btnRect.right - popW));
+        top = Math.max(margin, btnRect.top - popH - margin);
+      }
+
+      pomoCustomPopover.setAttribute('data-placement', placement);
       pomoCustomPopover.style.left = `${Math.round(left)}px`;
       pomoCustomPopover.style.top = `${Math.round(top)}px`;
     }
@@ -2034,6 +2130,169 @@
       });
     }
 
+    // Gestos mobile 1: arrastar Bottom Sheet para fechar (drag-to-dismiss)
+    function enableBottomSheetSwipeClose(sheetEl, onClose) {
+      if (!sheetEl || typeof onClose !== 'function') return;
+      let startY = 0;
+      let startX = 0;
+      let startTime = 0;
+      let lastDy = 0;
+      let dragging = false;
+      let eligible = false;
+
+      sheetEl.addEventListener('touchstart', (e) => {
+        if (!isMobileCompact() || !sheetEl.classList.contains('open') || e.touches.length !== 1) {
+          eligible = false;
+          return;
+        }
+        const target = e.target;
+        if (target && typeof target.closest === 'function' && target.closest('input[type="range"], select')) {
+          eligible = false;
+          return;
+        }
+        const touch = e.touches[0];
+        const rect = sheetEl.getBoundingClientRect();
+        const inHandleZone = (touch.clientY - rect.top) <= 52;
+        if (!inHandleZone && sheetEl.scrollTop > 0) {
+          eligible = false;
+          return;
+        }
+        eligible = true;
+        dragging = false;
+        startY = touch.clientY;
+        startX = touch.clientX;
+        startTime = Date.now();
+        lastDy = 0;
+      }, { passive: true });
+
+      sheetEl.addEventListener('touchmove', (e) => {
+        if (!eligible || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const dy = touch.clientY - startY;
+        const dx = touch.clientX - startX;
+
+        if (!dragging) {
+          if (dy <= 6) return;
+          if (Math.abs(dx) > Math.abs(dy) * 0.9) {
+            eligible = false;
+            return;
+          }
+          dragging = true;
+          sheetEl.classList.add('is-dragging');
+          if (mobileSheetBackdrop) mobileSheetBackdrop.classList.add('is-dragging');
+        }
+
+        const clampedDy = Math.max(0, dy);
+        lastDy = clampedDy;
+        sheetEl.style.setProperty('transform', `translateY(${clampedDy}px)`, 'important');
+        if (mobileSheetBackdrop) {
+          const h = Math.max(180, sheetEl.offsetHeight || 260);
+          const ratio = Math.max(0, 1 - clampedDy / (h * 1.2));
+          mobileSheetBackdrop.style.opacity = ratio.toFixed(2);
+        }
+        if (e.cancelable) e.preventDefault();
+      }, { passive: false });
+
+      function finishDrag() {
+        if (!eligible) return;
+        const wasDragging = dragging;
+        eligible = false;
+        dragging = false;
+        sheetEl.classList.remove('is-dragging');
+        sheetEl.style.removeProperty('transform');
+        if (mobileSheetBackdrop) {
+          mobileSheetBackdrop.classList.remove('is-dragging');
+          mobileSheetBackdrop.style.opacity = '';
+        }
+        if (!wasDragging) return;
+        const elapsed = Math.max(1, Date.now() - startTime);
+        const velocity = lastDy / elapsed;
+        const threshold = Math.min(110, Math.max(64, (sheetEl.offsetHeight || 240) * 0.28));
+        if (lastDy >= threshold || (lastDy > 48 && velocity > 0.45)) {
+          onClose();
+        }
+        lastDy = 0;
+      }
+
+      sheetEl.addEventListener('touchend', finishDrag, { passive: true });
+      sheetEl.addEventListener('touchcancel', finishDrag, { passive: true });
+    }
+
+    enableBottomSheetSwipeClose(soundPopover, () => {
+      soundPopover?.classList.remove('open');
+      syncPopoverOpenClass();
+    });
+    enableBottomSheetSwipeClose(eyePopover, () => {
+      eyePopover?.classList.remove('open');
+      syncPopoverOpenClass();
+    });
+    enableBottomSheetSwipeClose(wakePopover, () => closeWakePopover(false));
+    enableBottomSheetSwipeClose(document.getElementById('scenesPopover'), () => {
+      if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
+    });
+    enableBottomSheetSwipeClose(pomoCustomPopover, () => {
+      if (typeof closePomoCustomPopover === 'function') closePomoCustomPopover(false);
+    });
+    enableBottomSheetSwipeClose(mobileMoreSheet, () => closeMobileMoreSheet(false));
+
+    // Gestos mobile 2: swipe horizontal entre modos (Relógio ↔ Pomodoro ↔ Deadline)
+    (function initMobileModeSwipe() {
+      const swipeArea = document.querySelector('.clock-container');
+      if (!swipeArea) return;
+      const modeOrder = ['clock', 'pomodoro', 'deadline'];
+      let startX = 0;
+      let startY = 0;
+      let startTime = 0;
+      let tracking = false;
+
+      swipeArea.addEventListener('touchstart', (e) => {
+        if (!isMobileCompact() || hasOpenOverlay() || e.touches.length !== 1) {
+          tracking = false;
+          return;
+        }
+        const t = e.target;
+        if (t && typeof t.closest === 'function' &&
+            t.closest('button, input, textarea, select, a, .bottom-dock, .header-bar, .settings-drawer, .modal-overlay, .map-modal-overlay, .pomo-custom-popover, .scenes-popover, .sound-popover, .eye-popover, .wake-popover, .mobile-more-sheet')) {
+          tracking = false;
+          return;
+        }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+        tracking = true;
+      }, { passive: true });
+
+      swipeArea.addEventListener('touchend', (e) => {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        tracking = false;
+        if (!isMobileCompact() || hasOpenOverlay()) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        const elapsed = Date.now() - startTime;
+        if (elapsed > 650 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+
+        const curIdx = modeOrder.indexOf(state.mode);
+        if (curIdx < 0) return;
+        const nextIdx = dx < 0
+          ? Math.min(modeOrder.length - 1, curIdx + 1)
+          : Math.max(0, curIdx - 1);
+        if (nextIdx === curIdx) return;
+
+        const nextMode = modeOrder[nextIdx];
+        setDisplayMode(nextMode);
+        const cd = getClockDom().clockDisplay;
+        if (cd) {
+          const animCls = dx < 0 ? 'swipe-next' : 'swipe-prev';
+          cd.classList.remove('swipe-next', 'swipe-prev');
+          void cd.offsetWidth;
+          cd.classList.add(animCls);
+          setTimeout(() => cd.classList.remove(animCls), 240);
+        }
+      }, { passive: true });
+
+      swipeArea.addEventListener('touchcancel', () => { tracking = false; }, { passive: true });
+    })();
+
     ['btnSoundMixer', 'btnScenes', 'btnReminders', 'btnSettings'].forEach((id) => {
       document.getElementById(id)?.addEventListener('click', () => {
         if (mobileMoreSheet?.classList.contains('open')) closeMobileMoreSheet(false);
@@ -2119,6 +2378,7 @@
       renderAlarmsList();
       updateReminderDot();
       updateDeadlineBadge(new Date());
+      updatePomodoroChassisBadge();
       updateClock();
       setInterval(updateClock, 1000);
   

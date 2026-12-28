@@ -1223,33 +1223,184 @@
       color: var(--ui-text);
     }
 
+    /* Faixa discreta de status (Pomodoro / Deadline) integrada ao chassi */
+    .chassis-status-strip {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      width: 100%;
+      padding-top: 2px;
+    }
+    .chassis-status-strip:has(.visible) {
+      display: flex;
+    }
+
     .deadline-badge {
       display: none;
       align-items: center;
-      gap: 7px;
-      font-size: 13px;
-      font-weight: 500;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.1);
-      border: 1px solid rgba(245, 158, 11, 0.28);
-      padding: 6px 16px;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      padding: 4px 12px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
     }
     .deadline-badge.visible {
       display: inline-flex;
     }
     .deadline-badge:hover {
-      background: rgba(245, 158, 11, 0.18);
-      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.20);
+      border-color: rgba(245, 158, 11, 0.52);
       transform: translateY(-1px);
     }
     .deadline-badge.urgent {
-      color: #ef4444;
-      background: rgba(239, 68, 68, 0.12);
-      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.42);
       animation: pulseDeadlineBadge 1.5s infinite alternate ease-in-out;
+    }
+    body[data-theme="light"] .deadline-badge {
+      color: #92400e;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(180, 83, 9, 0.32);
+    }
+    body[data-theme="light"] .deadline-badge:hover {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(180, 83, 9, 0.52);
+    }
+    body[data-theme="light"] .deadline-badge.urgent {
+      color: #b91c1c;
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(185, 28, 28, 0.38);
+    }
+
+    .pomo-chassis-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      overflow: hidden;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.13);
+      border: 1px solid rgba(59, 130, 246, 0.34);
+      padding: 4px 12px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+    }
+    .pomo-chassis-badge.visible {
+      display: inline-flex;
+    }
+    .pomo-chassis-badge:hover {
+      background: rgba(37, 99, 235, 0.22);
+      border-color: rgba(96, 165, 250, 0.58);
+      transform: translateY(-1px);
+    }
+    .pomo-chassis-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #60a5fa;
+      flex-shrink: 0;
+    }
+    .pomo-chassis-badge.is-running .pomo-chassis-dot {
+      animation: pulsePomoDot 1.6s ease-in-out infinite;
+    }
+    @keyframes pulsePomoDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .pomo-chassis-badge.is-break {
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.34);
+    }
+    .pomo-chassis-badge.is-break .pomo-chassis-dot {
+      background: #34d399;
+    }
+    .pomo-chassis-badge.is-paused {
+      color: #cbd5e1;
+      background: rgba(148, 163, 184, 0.12);
+      border-color: rgba(148, 163, 184, 0.30);
+    }
+    .pomo-chassis-badge.is-paused .pomo-chassis-dot {
+      background: #94a3b8;
+    }
+    .pomo-chassis-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .pomo-chassis-progress-fill {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: #60a5fa;
+      transition: width 0.35s linear;
+    }
+    .pomo-chassis-badge.is-break .pomo-chassis-progress-fill {
+      background: #34d399;
+    }
+    .pomo-chassis-badge.is-paused .pomo-chassis-progress-fill {
+      background: #94a3b8;
+    }
+    body[data-theme="light"] .pomo-chassis-badge {
+      color: #1e40af;
+      background: rgba(37, 99, 235, 0.11);
+      border-color: rgba(29, 78, 216, 0.32);
+    }
+    body[data-theme="light"] .pomo-chassis-badge:hover {
+      background: rgba(37, 99, 235, 0.19);
+      border-color: rgba(29, 78, 216, 0.50);
+    }
+    body[data-theme="light"] .pomo-chassis-badge.is-break {
+      color: #047857;
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(4, 120, 87, 0.30);
+    }
+    body[data-theme="light"] .pomo-chassis-badge.is-paused {
+      color: #334155;
+      background: rgba(15, 23, 42, 0.06);
+      border-color: rgba(15, 23, 42, 0.18);
+    }
+    body[data-theme="light"] .pomo-chassis-progress {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    @keyframes chassisSwipeNext {
+      0% { transform: translateX(14px); opacity: 0.72; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes chassisSwipePrev {
+      0% { transform: translateX(-14px); opacity: 0.72; }
+      100% { transform: translateX(0); opacity: 1; }
+    }
+    .clock-display.swipe-next {
+      animation: chassisSwipeNext 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .clock-display.swipe-prev {
+      animation: chassisSwipePrev 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .clock-display.swipe-next,
+      .clock-display.swipe-prev,
+      .pomo-chassis-badge.is-running .pomo-chassis-dot {
+        animation: none !important;
+      }
     }
     @keyframes pulseDeadlineBadge {
       0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.2); }
@@ -2083,6 +2234,25 @@
     body[data-theme="light"] .btn-save-scene {
       color: #1d4ed8;
     }
+    body[data-theme="light"] .bottom-dock {
+      background: rgba(255, 255, 255, 0.90);
+      border-color: rgba(15, 23, 42, 0.12);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+    }
+    body[data-theme="light"] .dock-btn {
+      color: #334155;
+    }
+    body[data-theme="light"] .dock-btn:hover {
+      color: #0f172a;
+      background: rgba(15, 23, 42, 0.06);
+    }
+    body[data-theme="light"] .dock-btn.active {
+      background: var(--primary-blue);
+      color: #ffffff;
+    }
+    body[data-theme="light"] .dock-divider {
+      background: rgba(15, 23, 42, 0.14);
+    }
     body[data-theme="light"] .dock-btn-scenes {
       color: #1d4ed8;
     }
@@ -2554,6 +2724,25 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       transform: rotate(45deg);
     }
+    .pomo-custom-popover[data-placement="right"]::after {
+      bottom: 22px;
+      right: auto;
+      left: -6px;
+      border-right: none;
+      border-bottom: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      transform: rotate(-45deg);
+    }
+    .pomo-custom-popover[data-placement="bottom"]::after {
+      bottom: auto;
+      top: -6px;
+      right: 24px;
+      border-right: none;
+      border-bottom: none;
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
     .pomo-custom-head {
       display: flex;
       align-items: center;
@@ -2667,6 +2856,11 @@
     body[data-theme="light"] .pomo-custom-popover::after {
       border-right-color: rgba(15, 23, 42, 0.14);
       border-bottom-color: rgba(15, 23, 42, 0.14);
+    }
+    body[data-theme="light"] .pomo-custom-popover[data-placement="right"]::after,
+    body[data-theme="light"] .pomo-custom-popover[data-placement="bottom"]::after {
+      border-left-color: rgba(15, 23, 42, 0.14);
+      border-top-color: rgba(15, 23, 42, 0.14);
     }
     body[data-theme="light"] .pomo-step-btn,
     body[data-theme="light"] .pomo-quick-btn {
@@ -3624,21 +3818,24 @@
       /* Dock inferior legível e protegido pela safe-area */
       .bottom-dock {
         bottom: max(14px, env(safe-area-inset-bottom));
-        width: calc(100vw - max(20px, env(safe-area-inset-left) + env(safe-area-inset-right)));
+        width: calc(100vw - max(16px, env(safe-area-inset-left) + env(safe-area-inset-right)));
         max-width: 440px;
         padding: 4px 5px;
-        gap: 4px;
-        justify-content: space-between;
+        gap: 3px;
+        justify-content: space-evenly;
       }
       .dock-btn {
-        flex: 1 1 0;
+        flex: 1 1 auto;
         min-height: 44px;
         padding: 8px 6px;
         font-size: 12px;
         gap: 4px;
         justify-content: center;
         white-space: nowrap;
-        min-width: 0;
+        min-width: fit-content;
+      }
+      .dock-btn > span:first-child {
+        flex-shrink: 0;
       }
       .dock-divider {
         height: 20px;
@@ -3737,6 +3934,17 @@
       .pomo-custom-popover.open {
         opacity: 1 !important;
         transform: translateY(0) !important;
+      }
+      .sound-popover.is-dragging,
+      .eye-popover.is-dragging,
+      .wake-popover.is-dragging,
+      .scenes-popover.is-dragging,
+      .pomo-custom-popover.is-dragging,
+      .mobile-more-sheet.is-dragging {
+        transition: none !important;
+      }
+      .mobile-sheet-backdrop.is-dragging {
+        transition: none !important;
       }
 
       .mobile-more-header {
@@ -4012,6 +4220,14 @@
         padding-top: 4px;
         font-size: 10.5px;
         gap: 4px 8px;
+      }
+      .chassis-status-strip {
+        gap: 4px 6px;
+      }
+      .deadline-badge,
+      .pomo-chassis-badge {
+        font-size: 10.5px;
+        padding: 3px 9px 4px;
       }
       .clock-meta-left,
       .world-clock-row {

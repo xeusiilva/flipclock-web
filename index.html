@@ -436,6 +436,22 @@
 
       </div>
 
+      <!-- Badges ativos de Deadline e Pomodoro integrados ao chassi -->
+      <div class="chassis-status-strip" id="chassisStatusStrip">
+        <button type="button" class="pomo-chassis-badge" id="pomoChassisBadge" data-tooltip-key="tooltipPomoChassisBadge">
+          <span class="pomo-chassis-dot" aria-hidden="true"></span>
+          <span id="pomoChassisBadgeIcon" aria-hidden="true">⏳</span>
+          <span id="pomoChassisBadgeText">Foco · 25:00</span>
+          <span class="pomo-chassis-progress" aria-hidden="true">
+            <span class="pomo-chassis-progress-fill" id="pomoChassisProgressFill"></span>
+          </span>
+        </button>
+        <div class="deadline-badge" id="deadlineBadge" data-tooltip-key="tooltipDeadlineBadge" role="button" tabindex="0">
+          <span id="deadlineBadgeIcon" aria-hidden="true">⏳</span>
+          <span id="deadlineBadgeText">Prazo Ativo</span>
+        </div>
+      </div>
+
       <!-- Data, Clima & World Clock integrados ao chassi do relógio (Faixa 1) -->
       <div class="clock-meta-row" id="clockMetaRow">
         <div class="clock-meta-left" id="clockMetaLeft">
@@ -484,14 +500,6 @@
         <button type="button" class="pomo-pill pomo-pill-custom" id="btnPomoCustom" aria-haspopup="dialog" aria-expanded="false" aria-controls="pomoCustomPopover">
           <span id="pomoCustomBtnText">⏱ + Custom</span>
         </button>
-      </div>
-    </div>
-
-    <!-- Badge de Deadline Ativa na Tela Principal -->
-    <div class="info-row">
-      <div class="deadline-badge" id="deadlineBadge" data-tooltip-key="tooltipDeadlineBadge">
-        <span id="deadlineBadgeIcon">⏳</span>
-        <span id="deadlineBadgeText">Prazo Ativo</span>
       </div>
     </div>
 
@@ -905,7 +913,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v18 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v19 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>
