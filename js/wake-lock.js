@@ -29,6 +29,7 @@
         eyePopover?.classList.contains('open') ||
         wakePopover?.classList.contains('open') ||
         document.getElementById('scenesPopover')?.classList.contains('open') ||
+        document.getElementById('pomoCustomPopover')?.classList.contains('open') ||
         document.getElementById('mobileMoreSheet')?.classList.contains('open')
       );
       document.body.classList.toggle('popover-open', anyOpen);

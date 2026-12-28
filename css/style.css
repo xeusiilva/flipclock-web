@@ -2508,6 +2508,183 @@
       color: #1e40af;
       box-shadow: 0 1px 6px rgba(37, 99, 235, 0.16);
     }
+
+    /* Popover "+ Custom" do Pomodoro (position: fixed na raiz do body; Bottom Sheet no mobile) */
+    .pomo-pill-custom.is-open {
+      background: rgba(37, 99, 235, 0.24);
+      border-color: rgba(96, 165, 250, 0.72);
+      color: #ffffff;
+    }
+    .pomo-custom-popover {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 268px;
+      background: var(--popover-bg);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 13px 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.97);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.18s;
+      z-index: 170;
+      text-align: left;
+    }
+    .pomo-custom-popover.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+    .pomo-custom-popover::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      right: 24px;
+      width: 10px;
+      height: 10px;
+      background: var(--popover-bg);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      transform: rotate(45deg);
+    }
+    .pomo-custom-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pomo-custom-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ui-text);
+    }
+    .pomo-custom-range {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ui-muted);
+    }
+    .pomo-custom-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ui-muted);
+      margin-bottom: -4px;
+    }
+    .pomo-custom-stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pomo-step-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--ui-border);
+      color: var(--ui-text);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .pomo-step-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .pomo-custom-input {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: var(--ui-text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .pomo-custom-input:focus-visible,
+    .pomo-step-btn:focus-visible,
+    .pomo-quick-btn:focus-visible,
+    .pomo-pill-custom:focus-visible {
+      outline: 2px solid #3b82f6;
+      outline-offset: 2px;
+    }
+    .pomo-custom-input::-webkit-outer-spin-button,
+    .pomo-custom-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .pomo-custom-quick {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pomo-quick-btn {
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--ui-border);
+      color: var(--ui-text);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pomo-quick-btn:hover {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: rgba(59, 130, 246, 0.45);
+    }
+    .pomo-custom-submit {
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+    body[data-theme="light"] .pomo-pill-custom.is-open {
+      background: rgba(37, 99, 235, 0.16);
+      border-color: rgba(29, 78, 216, 0.58);
+      color: #1e40af;
+    }
+    body[data-theme="light"] .pomo-custom-popover {
+      border-color: rgba(15, 23, 42, 0.14);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+    }
+    body[data-theme="light"] .pomo-custom-popover::after {
+      border-right-color: rgba(15, 23, 42, 0.14);
+      border-bottom-color: rgba(15, 23, 42, 0.14);
+    }
+    body[data-theme="light"] .pomo-step-btn,
+    body[data-theme="light"] .pomo-quick-btn {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.14);
+      color: #1e293b;
+    }
+    body[data-theme="light"] .pomo-step-btn:hover,
+    body[data-theme="light"] .pomo-quick-btn:hover {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(29, 78, 216, 0.42);
+      color: #1e40af;
+    }
+    body[data-theme="light"] .pomo-custom-input {
+      background: #f8fafc;
+      border-color: rgba(37, 99, 235, 0.45);
+      color: #0f172a;
+    }
     .clock-display.pomo-mode .flip-card {
       cursor: pointer;
     }
@@ -3254,25 +3431,15 @@
     .modal-card {
       position: relative; z-index: 1; background: var(--modal-bg); border: 1px solid var(--ui-border); border-radius: 18px; width: 100%; max-width: 490px; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7); transform: scale(0.95); transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1); overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;
     }
-    #remindersModal {
-      min-height: 560px;
-    }
+    #deadlineModal .modal-body,
     #remindersModal .modal-body {
-      flex: 1;
       display: flex;
-      flex-direction: column;
-    }
-    #remindersModal .tab-pane {
-      flex: 1;
-      display: none;
       flex-direction: column;
       gap: 14px;
     }
-    #remindersModal .tab-pane.active {
-      display: flex;
-    }
+    #deadlineModal .btn-submit-action,
     #remindersModal .btn-submit-action {
-      margin-top: auto;
+      margin-top: 2px;
     }
     .btn-cancel-deadline {
       background: rgba(239, 68, 68, 0.12);
@@ -3299,14 +3466,7 @@
     .modal-title { font-size: 16.5px; font-weight: 700; }
     .btn-close-modal { background: transparent; border: none; color: var(--ui-muted); cursor: pointer; padding: 6px; border-radius: 6px; display: flex; }
 
-    .modal-tabs { display: flex; padding: 10px 22px 0 22px; gap: 8px; border-bottom: 1px solid var(--ui-border); }
-    .tab-btn { background: transparent; border: none; color: var(--ui-muted); font-size: 13.5px; font-weight: 600; padding: 8px 14px; border-bottom: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
-    .tab-btn:hover { color: var(--ui-text); }
-    .tab-btn.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
-
     .modal-body { padding: 18px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-    .tab-pane { display: none; flex-direction: column; gap: 14px; }
-    .tab-pane.active { display: flex; }
 
     .presets-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (max-width: 420px) {
@@ -3508,6 +3668,7 @@
       .eye-popover,
       .wake-popover,
       .scenes-popover,
+      .pomo-custom-popover,
       .mobile-more-sheet {
         position: fixed !important;
         top: auto !important;
@@ -3533,6 +3694,7 @@
       .eye-popover::before,
       .wake-popover::before,
       .scenes-popover::before,
+      .pomo-custom-popover::before,
       .mobile-more-sheet::before {
         content: "";
         display: block;
@@ -3547,8 +3709,12 @@
       body[data-theme="light"] .eye-popover::before,
       body[data-theme="light"] .wake-popover::before,
       body[data-theme="light"] .scenes-popover::before,
+      body[data-theme="light"] .pomo-custom-popover::before,
       body[data-theme="light"] .mobile-more-sheet::before {
         background: rgba(15, 23, 42, 0.22);
+      }
+      .pomo-custom-popover::after {
+        display: none;
       }
 
       .mobile-more-sheet {
@@ -3567,7 +3733,8 @@
       .sound-popover.open,
       .eye-popover.open,
       .wake-popover.open,
-      .scenes-popover.open {
+      .scenes-popover.open,
+      .pomo-custom-popover.open {
         opacity: 1 !important;
         transform: translateY(0) !important;
       }
@@ -3645,8 +3812,11 @@
       .modal-card {
         max-height: calc(100dvh - 20px);
       }
-      #remindersModal {
-        min-height: 0;
+      .pomo-step-btn,
+      .pomo-custom-input,
+      .pomo-quick-btn,
+      .pomo-custom-submit {
+        min-height: 44px;
       }
       .map-modal-card {
         max-height: calc(100dvh - 20px);

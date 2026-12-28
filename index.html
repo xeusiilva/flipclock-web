@@ -477,10 +477,13 @@
         </button>
       </div>
       <div class="pomodoro-presets">
-        <button class="pomo-pill active" data-mins="25">🍅 25 min</button>
-        <button class="pomo-pill" data-mins="50">⚡ 50 min</button>
-        <button class="pomo-pill" data-mins="15">☕ 15 min (Pausa)</button>
-        <button class="pomo-pill" data-mins="5">🌿 5 min (Pausa)</button>
+        <button type="button" class="pomo-pill active" data-mins="25">🍅 25 min</button>
+        <button type="button" class="pomo-pill" data-mins="50">⚡ 50 min</button>
+        <button type="button" class="pomo-pill" data-mins="15">☕ 15 min (Pausa)</button>
+        <button type="button" class="pomo-pill" data-mins="5">🌿 5 min (Pausa)</button>
+        <button type="button" class="pomo-pill pomo-pill-custom" id="btnPomoCustom" aria-haspopup="dialog" aria-expanded="false" aria-controls="pomoCustomPopover">
+          <span id="pomoCustomBtnText">⏱ + Custom</span>
+        </button>
       </div>
     </div>
 
@@ -588,132 +591,118 @@
     </div>
   </div>
 
-  <!-- MODAL DE CONFIGURAÇÃO DE DEADLINE & LEMBRETES -->
-  <div class="modal-overlay" id="remindersOverlay">
-    <div class="modal-card" id="remindersModal">
+  <!-- POPOVER "+ CUSTOM" DO POMODORO (fora de stacking context z-index:20 p/ Bottom Sheet mobile) -->
+  <div class="pomo-custom-popover" id="pomoCustomPopover" role="dialog" aria-modal="false" aria-labelledby="pomoCustomTitle">
+    <div class="pomo-custom-head">
+      <span class="pomo-custom-title" id="pomoCustomTitle">Duração personalizada</span>
+      <span class="pomo-custom-range" id="pomoCustomRange">1–99 min</span>
+    </div>
+    <label class="pomo-custom-label" id="pomoCustomLabel" for="inputPomoCustomMins">Minutos</label>
+    <div class="pomo-custom-stepper">
+      <button type="button" class="pomo-step-btn" id="btnPomoStepMinus" aria-label="Diminuir minutos">−</button>
+      <input type="number" class="pomo-custom-input" id="inputPomoCustomMins" min="1" max="99" value="35" inputmode="numeric">
+      <button type="button" class="pomo-step-btn" id="btnPomoStepPlus" aria-label="Aumentar minutos">+</button>
+    </div>
+    <div class="pomo-custom-quick">
+      <button type="button" class="pomo-quick-btn" data-custom-mins="20" id="btnPomoQuickEye">👁 20m Visão</button>
+      <button type="button" class="pomo-quick-btn" data-custom-mins="45" id="btnPomoQuickWalk">🚶 45m Caminhada</button>
+    </div>
+    <button type="button" class="btn-submit-action pomo-custom-submit" id="btnStartPomoCustom">
+      <span id="btnStartPomoCustomText">▶ Iniciar 35 min</span>
+    </button>
+  </div>
+
+  <!-- MODAL DEDICADO DE DEADLINE (DD:HH:MM) -->
+  <div class="modal-overlay" id="deadlineOverlay" role="dialog" aria-modal="true" aria-labelledby="deadlineModalTitle">
+    <div class="modal-card" id="deadlineModal">
       <div class="modal-header">
         <div class="modal-title-wrap">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-          <h3 class="modal-title" id="remindersModalTitle">Configurar Prazos & Lembretes</h3>
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"></rect><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 2v4M8 2v4M3 10h18"></path></svg>
+          <h3 class="modal-title" id="deadlineModalTitle">Configurar Deadline</h3>
         </div>
-        <button class="btn-close-modal" id="btnCloseReminders">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        <button type="button" class="btn-close-modal" id="btnCloseDeadline" aria-label="Fechar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
-      <div class="modal-tabs">
-        <button class="tab-btn active" id="tabDeadline">⏳ Deadline</button>
-        <button class="tab-btn" id="tabTimer">⏱️ Pomodoro</button>
-        <button class="tab-btn" id="tabDateTime">🔔 Alarme / Lembrete</button>
+      <div class="modal-body">
+        <span class="field-hint" id="hintDeadlinePresets">Presets de Prazos Críticos</span>
+        <div class="presets-grid">
+          <div class="preset-pill" id="presetEndOfDay">
+            <div class="preset-head"><span>🏁</span> <strong class="preset-title-text">Fim do Expediente</strong></div>
+            <span class="preset-desc">Hoje às 18:00</span>
+          </div>
+          <div class="preset-pill" id="presetEndOfWeek">
+            <div class="preset-head"><span>🍻</span> <strong class="preset-title-text">Sexta-feira</strong></div>
+            <span class="preset-desc">Sexta às 18:00</span>
+          </div>
+          <div class="preset-pill" id="presetEndOfMonth">
+            <div class="preset-head"><span>📊</span> <strong class="preset-title-text">Fechamento Mensal</strong></div>
+            <span class="preset-desc">Último dia do mês</span>
+          </div>
+          <div class="preset-pill" id="presetTaxDeadline">
+            <div class="preset-head"><span>📑</span> <strong class="preset-title-text">Entrega de Impostos</strong></div>
+            <span class="preset-desc">Dia 20 do mês</span>
+          </div>
+        </div>
+
+        <div class="form-divider"><span id="orCustomDeadlineText">ou prazo personalizado</span></div>
+
+        <div class="input-box">
+          <label id="lblDeadlineDate" for="inputDeadlineDateTime">Data e Hora de Vencimento</label>
+          <input type="datetime-local" class="custom-input" id="inputDeadlineDateTime">
+        </div>
+
+        <div class="input-box">
+          <label id="lblDeadlineTitle" for="inputDeadlineTitle">Nome do Prazo / Evento</label>
+          <input type="text" class="custom-input" id="inputDeadlineTitle" placeholder="Ex: Fechamento Contábil, Entrega de Sprint...">
+        </div>
+
+        <div class="setting-row">
+          <span class="setting-label" id="lblDeadlineSound">Alarme Sonoro aos 60m e Término</span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="switchDeadlineSound" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <button type="button" class="btn-submit-action" id="btnActivateDeadline">
+          <span id="btnActivateDeadlineText">Ativar Contagem de Deadline (DD:HH:MM)</span>
+        </button>
+        <button type="button" class="btn-cancel-deadline" id="btnCancelDeadline" style="display: none;">
+          <span id="btnCancelDeadlineText">✕ Cancelar Prazo Ativo</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DEDICADO DE LEMBRETES & ALARMES -->
+  <div class="modal-overlay" id="remindersOverlay" role="dialog" aria-modal="true" aria-labelledby="remindersOnlyModalTitle">
+    <div class="modal-card" id="remindersModal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+          <h3 class="modal-title" id="remindersOnlyModalTitle">Lembretes &amp; Alarmes</h3>
+        </div>
+        <button type="button" class="btn-close-modal" id="btnCloseReminders" aria-label="Fechar">
+          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
       </div>
 
       <div class="modal-body">
-        
-        <!-- ABA 1: DEADLINE / FECHAMENTO (FEATURE DA IMAGEM) -->
-        <div class="tab-pane active" id="paneDeadline">
-          <span class="field-hint" id="hintDeadlinePresets">Presets de Prazos Críticos</span>
-          <div class="presets-grid">
-            <div class="preset-pill" id="presetEndOfDay">
-              <div class="preset-head"><span>🏁</span> <strong class="preset-title-text">Fim do Expediente</strong></div>
-              <span class="preset-desc">Hoje às 18:00</span>
-            </div>
-            <div class="preset-pill" id="presetEndOfWeek">
-              <div class="preset-head"><span>🍻</span> <strong class="preset-title-text">Sexta-feira</strong></div>
-              <span class="preset-desc">Sexta às 18:00</span>
-            </div>
-            <div class="preset-pill" id="presetEndOfMonth">
-              <div class="preset-head"><span>📊</span> <strong class="preset-title-text">Fechamento Mensal</strong></div>
-              <span class="preset-desc">Último dia do mês</span>
-            </div>
-            <div class="preset-pill" id="presetTaxDeadline">
-              <div class="preset-head"><span>📑</span> <strong class="preset-title-text">Entrega de Impostos</strong></div>
-              <span class="preset-desc">Dia 20 do mês</span>
-            </div>
-          </div>
-
-          <div class="form-divider"><span id="orCustomDeadlineText">ou prazo personalizado</span></div>
-
-          <div class="input-box">
-            <label id="lblDeadlineDate">Data e Hora de Vencimento</label>
-            <input type="datetime-local" class="custom-input" id="inputDeadlineDateTime">
-          </div>
-
-          <div class="input-box">
-            <label id="lblDeadlineTitle">Nome do Prazo / Evento</label>
-            <input type="text" class="custom-input" id="inputDeadlineTitle" placeholder="Ex: Fechamento Contábil, Entrega de Sprint...">
-          </div>
-
-          <div class="setting-row">
-            <span class="setting-label" id="lblDeadlineSound">Alarme Sonoro aos 60m e Término</span>
-            <label class="toggle-switch">
-              <input type="checkbox" id="switchDeadlineSound" checked>
-              <span class="toggle-slider"></span>
-            </label>
-          </div>
-
-          <button class="btn-submit-action" id="btnActivateDeadline">
-            <span id="btnActivateDeadlineText">Ativar Contagem de Deadline (DD:HH:MM)</span>
-          </button>
-          <button type="button" class="btn-cancel-deadline" id="btnCancelDeadline" style="display: none;">
-            <span id="btnCancelDeadlineText">✕ Cancelar Prazo Ativo</span>
-          </button>
+        <div class="input-box">
+          <label id="chooseDateTimeLabel" for="inputAlarmDateTime">Escolha a Data e o Horário</label>
+          <input type="datetime-local" class="custom-input" id="inputAlarmDateTime">
         </div>
-
-        <!-- ABA 2: POMODORO -->
-        <div class="tab-pane" id="paneTimer">
-          <span class="field-hint" id="fieldHealthTips">Dicas de Foco e Bem-Estar</span>
-          <div class="presets-grid">
-            <div class="preset-pill" data-preset="pomodoro" data-mins="25">
-              <div class="preset-head"><span>🍅</span> <strong class="preset-title-text">Pomodoro</strong></div>
-              <span class="preset-desc">25 min foco</span>
-            </div>
-            <div class="preset-pill" data-preset="shortBreak" data-mins="5">
-              <div class="preset-head"><span>☕</span> <strong class="preset-title-text">Pausa Curta</strong></div>
-              <span class="preset-desc">5 min relaxar</span>
-            </div>
-            <div class="preset-pill" data-preset="eyeRest" data-mins="20">
-              <div class="preset-head"><span>👁️</span> <strong class="preset-title-text">Visão 20-20</strong></div>
-              <span class="preset-desc">20 min tela</span>
-            </div>
-            <div class="preset-pill" data-preset="walk" data-mins="45">
-              <div class="preset-head"><span>🚶</span> <strong class="preset-title-text">Caminhada</strong></div>
-              <span class="preset-desc">45 min postura</span>
-            </div>
-          </div>
-
-          <div class="inputs-row" style="margin-top: 10px;">
-            <div class="input-box">
-              <label id="hoursLabel">Horas</label>
-              <input type="number" class="custom-input" id="inputTimerHours" min="0" max="23" value="0">
-            </div>
-            <div class="input-box">
-              <label id="minutesLabel">Minutos</label>
-              <input type="number" class="custom-input" id="inputTimerMins" min="1" max="59" value="25">
-            </div>
-          </div>
-
-          <button class="btn-submit-action" id="btnStartCustomTimer">
-            <span id="btnStartTimerText">Iniciar Pomodoro nos Cartões</span>
-          </button>
+        <div class="input-box">
+          <label id="alarmTitleLabel" for="inputAlarmTitle">Mensagem do Lembrete</label>
+          <input type="text" class="custom-input" id="inputAlarmTitle" placeholder="Ex: Reunião de equipe, tomar remédio...">
         </div>
-
-        <!-- ABA 3: ALARME PONTUAL -->
-        <div class="tab-pane" id="paneDateTime">
-          <div class="input-box">
-            <label id="chooseDateTimeLabel">Escolha a Data e o Horário</label>
-            <input type="datetime-local" class="custom-input" id="inputAlarmDateTime">
-          </div>
-          <div class="input-box">
-            <label id="alarmTitleLabel">Mensagem do Lembrete</label>
-            <input type="text" class="custom-input" id="inputAlarmTitle" placeholder="Ex: Reunião de equipe, tomar remédio...">
-          </div>
-          <button class="btn-submit-action" id="btnAddAlarm">
-            <span id="btnScheduleAlarmText">Agendar Alarme</span>
-          </button>
-          <div class="form-divider"><span id="scheduledAlarmsTitle">Alarmes Agendados</span></div>
-          <div class="alarms-list" id="alarmsList"></div>
-        </div>
-
+        <button type="button" class="btn-submit-action" id="btnAddAlarm">
+          <span id="btnScheduleAlarmText">Agendar Alarme</span>
+        </button>
+        <div class="form-divider"><span id="scheduledAlarmsTitle">Alarmes Agendados</span></div>
+        <div class="alarms-list" id="alarmsList"></div>
       </div>
     </div>
   </div>
@@ -916,7 +905,7 @@
     </div>
 
     <div class="drawer-footer">
-      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v17 PWA</span>
+      <span class="drawer-footer-status" id="settingsFooterStatus">Offline · v18 PWA</span>
       <span class="drawer-footer-hint"><kbd>Esc</kbd> <span id="settingsFooterEsc">fechar</span></span>
     </div>
   </aside>

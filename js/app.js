@@ -534,9 +534,33 @@
     }
 
     function openDeadlineModal() {
-      document.getElementById('remindersOverlay').classList.add('active');
-      document.getElementById('tabDeadline').click();
+      const ov = document.getElementById('deadlineOverlay');
+      if (ov) ov.classList.add('active');
       syncDeadlineModalUI();
+    }
+
+    function openRemindersModal() {
+      const ov = document.getElementById('remindersOverlay');
+      if (ov) ov.classList.add('active');
+    }
+
+    function closeDeadlineModal(returnFocus = false) {
+      const ov = document.getElementById('deadlineOverlay');
+      if (ov) ov.classList.remove('active');
+      if (!returnFocus && document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+
+    function closeRemindersModal(returnFocus = false) {
+      const ov = document.getElementById('remindersOverlay');
+      if (ov) ov.classList.remove('active');
+      if (returnFocus) {
+        const bell = document.getElementById('btnReminders');
+        if (bell) bell.focus();
+      } else if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
     }
 
     function updateDeadlineBadge(now) {
@@ -635,7 +659,7 @@
       updateDeadlineBadge(new Date());
       updateReminderDot();
       updateClock();
-      document.getElementById('remindersOverlay').classList.remove('active');
+      closeDeadlineModal();
       setDisplayMode('deadline');
       showToast(`📅 Deadline "${title}"`);
     });
@@ -648,7 +672,7 @@
         updateDeadlineBadge(new Date());
         updateReminderDot();
         updateClock();
-        document.getElementById('remindersOverlay').classList.remove('active');
+        closeDeadlineModal();
         const t = i18n[state.lang] || i18n.pt;
         showToast(t.deadlineCleared);
         if (state.mode === 'deadline') {
@@ -1114,15 +1138,21 @@
       document.getElementById('tmplNameRed').textContent = t.tmplRed;
       document.getElementById('tmplNameOrange').textContent = t.tmplOrange;
 
-      document.getElementById('remindersModalTitle').textContent = t.remindersModalTitle;
+      const elDeadlineTitle = document.getElementById('deadlineModalTitle');
+      if (elDeadlineTitle) elDeadlineTitle.textContent = t.deadlineModalTitle;
+      const elRemindersTitle = document.getElementById('remindersOnlyModalTitle');
+      if (elRemindersTitle) elRemindersTitle.textContent = t.remindersOnlyModalTitle;
       document.getElementById('mapModalTitle').textContent = t.mapModalTitle;
       document.getElementById('soundMixerTitle').textContent = t.soundMixerTitle;
       document.getElementById('deadlineUrgentText').textContent = t.deadlineUrgentText;
       document.getElementById('btnActivateDeadlineText').textContent = t.btnActivateDeadlineText;
 
-      if (document.getElementById('tabDeadline')) document.getElementById('tabDeadline').textContent = `⏳ ${t.tabDeadline}`;
-      if (document.getElementById('tabTimer')) document.getElementById('tabTimer').textContent = `⏱️ ${t.tabTimer}`;
-      if (document.getElementById('tabDateTime')) document.getElementById('tabDateTime').textContent = `🔔 ${t.tabDateTime}`;
+      if (document.getElementById('pomoCustomTitle')) document.getElementById('pomoCustomTitle').textContent = t.pomoCustomTitle;
+      if (document.getElementById('pomoCustomRange')) document.getElementById('pomoCustomRange').textContent = t.pomoCustomRange;
+      if (document.getElementById('pomoCustomLabel')) document.getElementById('pomoCustomLabel').textContent = t.pomoCustomLabel;
+      if (document.getElementById('btnPomoQuickEye')) document.getElementById('btnPomoQuickEye').textContent = t.pomoCustomEye;
+      if (document.getElementById('btnPomoQuickWalk')) document.getElementById('btnPomoQuickWalk').textContent = t.pomoCustomWalk;
+      if (typeof syncPomoCustomSubmitLabel === 'function') syncPomoCustomSubmitLabel();
       if (document.getElementById('btnCancelDeadlineText')) document.getElementById('btnCancelDeadlineText').textContent = t.btnCancelDeadlineText;
       if (document.getElementById('btnScheduleAlarmText')) document.getElementById('btnScheduleAlarmText').textContent = t.btnScheduleAlarm;
       if (document.getElementById('scheduledAlarmsTitle')) document.getElementById('scheduledAlarmsTitle').textContent = t.alarmScheduledTitle;
@@ -1564,9 +1594,19 @@
       }
 
       const curMins = Math.round((state.pomodoro ? state.pomodoro.duration : 1500) / 60);
-      document.querySelectorAll('#pomodoroControlsWrap .pomo-pill').forEach(pill => {
+      const fixedMins = new Set([25, 50, 15, 5]);
+      document.querySelectorAll('#pomodoroControlsWrap .pomo-pill[data-mins]').forEach(pill => {
         pill.classList.toggle('active', parseInt(pill.dataset.mins, 10) === curMins);
       });
+      const btnCustom = document.getElementById('btnPomoCustom');
+      const btnCustomText = document.getElementById('pomoCustomBtnText');
+      if (btnCustom && btnCustomText) {
+        const isCustom = !fixedMins.has(curMins);
+        btnCustom.classList.toggle('active', isCustom);
+        btnCustomText.textContent = isCustom
+          ? `⏱ ${curMins} min`
+          : ((i18n[state.lang] || i18n.pt).pomoCustomBtn || '⏱ + Custom');
+      }
     }
 
     function togglePomodoroRun() {
@@ -1674,8 +1714,11 @@
     if (btnPomodoroToggle) btnPomodoroToggle.addEventListener('click', togglePomodoroRun);
     if (btnPomodoroReset) btnPomodoroReset.addEventListener('click', resetPomodoro);
 
-    document.querySelectorAll('#pomodoroControlsWrap .pomo-pill').forEach(pill => {
-      pill.addEventListener('click', () => setPomodoroDuration(parseInt(pill.dataset.mins, 10)));
+    document.querySelectorAll('#pomodoroControlsWrap .pomo-pill[data-mins]').forEach(pill => {
+      pill.addEventListener('click', () => {
+        if (typeof closePomoCustomPopover === 'function') closePomoCustomPopover(false);
+        setPomodoroDuration(parseInt(pill.dataset.mins, 10));
+      });
     });
 
     // Clique simples nos cartões (Pomodoro) protegido contra duplo clique (Modo Zen)
@@ -1727,55 +1770,166 @@
       });
     });
 
-    // Abas de Lembretes / Deadline
-    document.getElementById('btnReminders').addEventListener('click', openDeadlineModal);
-    document.getElementById('btnCloseReminders').addEventListener('click', () => {
-      document.getElementById('remindersOverlay').classList.remove('active');
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-    });
-    document.getElementById('tabDeadline').addEventListener('click', () => {
-      setActiveModalTab('tabDeadline', 'paneDeadline');
-    });
-    document.getElementById('tabTimer').addEventListener('click', () => {
-      setActiveModalTab('tabTimer', 'paneTimer');
-    });
-    document.getElementById('tabDateTime').addEventListener('click', () => {
-      setActiveModalTab('tabDateTime', 'paneDateTime');
-    });
+    // Modais dedicados: Deadline e Lembretes / Alarmes
+    const btnRemindersEl = document.getElementById('btnReminders');
+    const btnCloseRemindersEl = document.getElementById('btnCloseReminders');
+    const btnCloseDeadlineEl = document.getElementById('btnCloseDeadline');
+    const deadlineOverlayEl = document.getElementById('deadlineOverlay');
+    const remindersOverlayEl = document.getElementById('remindersOverlay');
 
-    function setActiveModalTab(btnId, paneId) {
-      document.querySelectorAll('.modal-tabs .tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.modal-body .tab-pane').forEach(p => p.classList.remove('active'));
-      document.getElementById(btnId).classList.add('active');
-      document.getElementById(paneId).classList.add('active');
+    if (btnRemindersEl) btnRemindersEl.addEventListener('click', openRemindersModal);
+    if (btnCloseRemindersEl) btnCloseRemindersEl.addEventListener('click', () => closeRemindersModal(false));
+    if (btnCloseDeadlineEl) btnCloseDeadlineEl.addEventListener('click', () => closeDeadlineModal(false));
+    if (deadlineOverlayEl) {
+      deadlineOverlayEl.addEventListener('click', (e) => {
+        if (e.target === deadlineOverlayEl) closeDeadlineModal(false);
+      });
+    }
+    if (remindersOverlayEl) {
+      remindersOverlayEl.addEventListener('click', (e) => {
+        if (e.target === remindersOverlayEl) closeRemindersModal(false);
+      });
     }
 
-    // Pomodoro Presets do Modal de Lembretes
-    document.querySelectorAll('#paneTimer .preset-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        const mins = parseInt(pill.dataset.mins, 10);
-        setPomodoroDuration(mins);
-        togglePomodoroRun(); // Inicia imediatamente!
-        document.getElementById('remindersOverlay').classList.remove('active');
-        setDisplayMode('pomodoro');
-      });
-    });
+    // Popover "+ Custom" do Pomodoro (1–99 min + atalhos 20m Visão e 45m Caminhada)
+    const btnPomoCustom = document.getElementById('btnPomoCustom');
+    const pomoCustomPopover = document.getElementById('pomoCustomPopover');
+    const inputPomoCustomMins = document.getElementById('inputPomoCustomMins');
+    const btnPomoStepMinus = document.getElementById('btnPomoStepMinus');
+    const btnPomoStepPlus = document.getElementById('btnPomoStepPlus');
+    const btnStartPomoCustom = document.getElementById('btnStartPomoCustom');
+    const btnStartPomoCustomText = document.getElementById('btnStartPomoCustomText');
 
-    document.getElementById('btnStartCustomTimer').addEventListener('click', () => {
-      const h = parseInt(document.getElementById('inputTimerHours').value, 10) || 0;
-      const m = parseInt(document.getElementById('inputTimerMins').value, 10) || 0;
-      const totalMins = h * 60 + m;
-      if (totalMins <= 0) return;
-      if (totalMins > 99) {
+    function clampPomoCustomMins(val) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return 1;
+      return Math.min(99, Math.max(1, n));
+    }
+
+    function syncPomoCustomSubmitLabel() {
+      if (!btnStartPomoCustomText || !inputPomoCustomMins) return;
+      const t = i18n[state.lang] || i18n.pt;
+      const mins = clampPomoCustomMins(inputPomoCustomMins.value);
+      btnStartPomoCustomText.textContent = `▶ ${t.pomoCustomStart || 'Iniciar'} ${mins} min`;
+    }
+
+    function positionPomoCustomPopover() {
+      if (!pomoCustomPopover || !btnPomoCustom) return;
+      if (window.matchMedia('(max-width: 620px), (max-height: 500px) and (orientation: landscape)').matches) {
+        pomoCustomPopover.style.top = '';
+        pomoCustomPopover.style.left = '';
+        return;
+      }
+      const btnRect = btnPomoCustom.getBoundingClientRect();
+      const popW = pomoCustomPopover.offsetWidth || 268;
+      const popH = pomoCustomPopover.offsetHeight || 200;
+      const left = Math.min(window.innerWidth - popW - 12, Math.max(12, btnRect.right - popW));
+      const top = Math.max(12, btnRect.top - popH - 12);
+      pomoCustomPopover.style.left = `${Math.round(left)}px`;
+      pomoCustomPopover.style.top = `${Math.round(top)}px`;
+    }
+
+    function closePomoCustomPopover(returnFocus = false) {
+      if (!pomoCustomPopover) return;
+      pomoCustomPopover.classList.remove('open');
+      if (btnPomoCustom) {
+        btnPomoCustom.classList.remove('is-open');
+        btnPomoCustom.setAttribute('aria-expanded', 'false');
+      }
+      if (typeof syncPopoverOpenClass === 'function') syncPopoverOpenClass();
+      if (returnFocus && btnPomoCustom) btnPomoCustom.focus();
+    }
+
+    function startCustomPomodoroMins(mins) {
+      const safe = parseInt(mins, 10);
+      if (Number.isNaN(safe) || safe < 1) return;
+      if (safe > 99) {
         showToast((i18n[state.lang] || i18n.pt).timerMaxWarning);
         return;
       }
-      setPomodoroDuration(totalMins);
-      togglePomodoroRun(); // Inicia imediatamente!
-      document.getElementById('remindersOverlay').classList.remove('active');
+      setPomodoroDuration(safe);
+      togglePomodoroRun();
+      closePomoCustomPopover(false);
       setDisplayMode('pomodoro');
+    }
+
+    if (btnPomoCustom && pomoCustomPopover) {
+      btnPomoCustom.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !pomoCustomPopover.classList.contains('open');
+        if (willOpen) {
+          closeAllPopoversAndSheets();
+          const curMins = Math.round((state.pomodoro ? state.pomodoro.duration : 1500) / 60);
+          if (inputPomoCustomMins && ![25, 50, 15, 5].includes(curMins)) {
+            inputPomoCustomMins.value = String(clampPomoCustomMins(curMins));
+          }
+          syncPomoCustomSubmitLabel();
+        }
+        pomoCustomPopover.classList.toggle('open', willOpen);
+        btnPomoCustom.classList.toggle('is-open', willOpen);
+        btnPomoCustom.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        if (willOpen) positionPomoCustomPopover();
+        if (typeof syncPopoverOpenClass === 'function') syncPopoverOpenClass();
+        if (willOpen && inputPomoCustomMins) {
+          setTimeout(() => { inputPomoCustomMins.focus(); inputPomoCustomMins.select(); }, 40);
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (pomoCustomPopover.classList.contains('open')) positionPomoCustomPopover();
+      }, { passive: true });
+
+      pomoCustomPopover.addEventListener('click', (e) => e.stopPropagation());
+
+      if (btnPomoStepMinus && inputPomoCustomMins) {
+        btnPomoStepMinus.addEventListener('click', () => {
+          inputPomoCustomMins.value = String(clampPomoCustomMins((parseInt(inputPomoCustomMins.value, 10) || 1) - 1));
+          syncPomoCustomSubmitLabel();
+        });
+      }
+      if (btnPomoStepPlus && inputPomoCustomMins) {
+        btnPomoStepPlus.addEventListener('click', () => {
+          inputPomoCustomMins.value = String(clampPomoCustomMins((parseInt(inputPomoCustomMins.value, 10) || 1) + 1));
+          syncPomoCustomSubmitLabel();
+        });
+      }
+      if (inputPomoCustomMins) {
+        inputPomoCustomMins.addEventListener('input', syncPomoCustomSubmitLabel);
+        inputPomoCustomMins.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            startCustomPomodoroMins(inputPomoCustomMins.value);
+          }
+        });
+      }
+      if (btnStartPomoCustom && inputPomoCustomMins) {
+        btnStartPomoCustom.addEventListener('click', () => startCustomPomodoroMins(inputPomoCustomMins.value));
+      }
+      pomoCustomPopover.querySelectorAll('.pomo-quick-btn[data-custom-mins]').forEach((btn) => {
+        btn.addEventListener('click', () => startCustomPomodoroMins(btn.dataset.customMins));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (pomoCustomPopover.classList.contains('open') &&
+            !pomoCustomPopover.contains(e.target) &&
+            e.target !== btnPomoCustom &&
+            !btnPomoCustom.contains(e.target)) {
+          closePomoCustomPopover(false);
+        }
+      });
+
+      syncPomoCustomSubmitLabel();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (pomoCustomPopover?.classList.contains('open')) {
+        closePomoCustomPopover(true);
+      } else if (deadlineOverlayEl?.classList.contains('active')) {
+        closeDeadlineModal(false);
+      } else if (remindersOverlayEl?.classList.contains('active')) {
+        closeRemindersModal(true);
+      }
     });
 
     // Menu "Mais controles" (Bottom Sheet mobile — delega cliques aos botões originais)
@@ -1821,6 +1975,7 @@
       eyePopover?.classList.remove('open');
       closeWakePopover(false);
       if (typeof closeScenesPopover === 'function') closeScenesPopover(false);
+      if (typeof closePomoCustomPopover === 'function') closePomoCustomPopover(false);
       closeMobileMoreSheet(false);
       syncPopoverOpenClass();
     }
@@ -1890,13 +2045,15 @@
     function hasOpenOverlay() {
       return (
         settingsDrawer.classList.contains('open') ||
-        document.getElementById('remindersOverlay').classList.contains('active') ||
+        document.getElementById('deadlineOverlay')?.classList.contains('active') ||
+        document.getElementById('remindersOverlay')?.classList.contains('active') ||
         mapModalOverlay.classList.contains('active') ||
         document.getElementById('statsModalOverlay')?.classList.contains('active') ||
         soundPopover.classList.contains('open') ||
         eyePopover?.classList.contains('open') ||
         wakePopover?.classList.contains('open') ||
         document.getElementById('scenesPopover')?.classList.contains('open') ||
+        document.getElementById('pomoCustomPopover')?.classList.contains('open') ||
         mobileMoreSheet?.classList.contains('open')
       );
     }
