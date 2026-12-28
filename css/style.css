@@ -788,11 +788,7 @@
       border-radius: var(--chassis-radius);
       background: var(--chassis-bg);
       border: 1.5px solid var(--chassis-border);
-      box-shadow:
-        0 32px 80px rgba(0, 0, 0, 0.9),
-        0 10px 28px rgba(0, 0, 0, 0.7),
-        inset 0 2px 1px rgba(255, 255, 255, 0.16),
-        inset 0 -3px 2px rgba(0, 0, 0, 0.75);
+      box-shadow: var(--chassis-shadow);
       position: relative;
       isolation: isolate;
     }
@@ -1668,11 +1664,6 @@
       background: rgba(37, 99, 235, 0.10);
       border-color: rgba(37, 99, 235, 0.35);
     }
-    body[data-theme="light"] .btn-pomodoro-stats {
-      color: #1d4ed8;
-      border-color: rgba(37, 99, 235, 0.35);
-      background: rgba(37, 99, 235, 0.10);
-    }
 
     /* =========================================================
        MODAL DE ESTATÍSTICAS & TIMELINE (ONDA C — flip_focus_stats)
@@ -2476,6 +2467,47 @@
       color: #93c5fd;
       box-shadow: 0 0 10px rgba(37, 99, 235, 0.25);
     }
+    /* Tema Light — Opção A (Tátil Suave): contraste WCAG AA/AAA em normal, hover e active */
+    body[data-theme="light"] .btn-pomodoro-sub {
+      background: #ffffff;
+      border-color: rgba(15, 23, 42, 0.16);
+      color: #1e293b;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.07);
+    }
+    body[data-theme="light"] .btn-pomodoro-sub:hover {
+      background: #f8fafc;
+      border-color: rgba(15, 23, 42, 0.30);
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+    body[data-theme="light"] .btn-pomodoro-stats {
+      background: rgba(37, 99, 235, 0.10);
+      border-color: rgba(37, 99, 235, 0.38);
+      color: #1d4ed8;
+      box-shadow: none;
+    }
+    body[data-theme="light"] .btn-pomodoro-stats:hover {
+      background: rgba(37, 99, 235, 0.18);
+      border-color: rgba(29, 78, 216, 0.55);
+      color: #1e40af;
+      box-shadow: none;
+    }
+    body[data-theme="light"] .pomo-pill {
+      background: rgba(15, 23, 42, 0.05);
+      border-color: rgba(15, 23, 42, 0.12);
+      color: #334155;
+    }
+    body[data-theme="light"] .pomo-pill:hover {
+      background: rgba(15, 23, 42, 0.10);
+      border-color: rgba(15, 23, 42, 0.24);
+      color: #0f172a;
+    }
+    body[data-theme="light"] .pomo-pill.active {
+      background: rgba(37, 99, 235, 0.14);
+      border-color: rgba(29, 78, 216, 0.48);
+      color: #1e40af;
+      box-shadow: 0 1px 6px rgba(37, 99, 235, 0.16);
+    }
     .clock-display.pomo-mode .flip-card {
       cursor: pointer;
     }
@@ -2874,9 +2906,9 @@
       height: 100vh;
       background: var(--sidebar-bg);
       border-left: 1px solid var(--ui-border);
-      box-shadow: -14px 0 38px rgba(0, 0, 0, 0.58);
+      box-shadow: none;
       transform: translateX(100%);
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease;
       z-index: 160;
       display: flex;
       flex-direction: column;
@@ -2884,6 +2916,10 @@
     }
     .settings-drawer.open {
       transform: translateX(0);
+      box-shadow: -14px 0 38px rgba(0, 0, 0, 0.58);
+    }
+    body[data-theme="light"] .settings-drawer.open {
+      box-shadow: -14px 0 38px rgba(15, 23, 42, 0.16);
     }
 
     .drawer-header {

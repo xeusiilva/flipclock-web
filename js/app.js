@@ -91,16 +91,27 @@
         staticBottom: el.querySelector('.static.bottom span'),
         flapTop: el.querySelector('.flap-top span'),
         flapBottom: el.querySelector('.flap-bottom span'),
-        isFlipping: false
+        isFlipping: false,
+        flipTimer: null
       };
+    }
+
+    function setCardImmediate(cardObj, val) {
+      if (cardObj.flipTimer !== null) {
+        clearTimeout(cardObj.flipTimer);
+        cardObj.flipTimer = null;
+      }
+      cardObj.el.classList.remove('flipping');
+      cardObj.isFlipping = false;
+      cardObj.staticTop.textContent = val;
+      cardObj.staticBottom.textContent = val;
+      cardObj.flapTop.textContent = val;
+      cardObj.flapBottom.textContent = val;
     }
 
     function flipDigit(cardObj, nextVal) {
       if (cardObj.isFlipping) {
-        cardObj.staticTop.textContent = nextVal;
-        cardObj.staticBottom.textContent = nextVal;
-        cardObj.flapTop.textContent = nextVal;
-        cardObj.flapBottom.textContent = nextVal;
+        setCardImmediate(cardObj, nextVal);
         return;
       }
 
@@ -115,12 +126,9 @@
 
       cardObj.el.classList.add('flipping');
 
-      setTimeout(() => {
-        cardObj.staticBottom.textContent = nextVal;
-        cardObj.flapTop.textContent = nextVal;
-        cardObj.flapBottom.textContent = nextVal;
-        cardObj.el.classList.remove('flipping');
-        cardObj.isFlipping = false;
+      cardObj.flipTimer = setTimeout(() => {
+        cardObj.flipTimer = null;
+        setCardImmediate(cardObj, nextVal);
       }, 580);
     }
 
@@ -362,12 +370,7 @@
       const next = { c1: d1, c2: d2, c3: d3, c4: d4, c5: d5, c6: d6 };
 
       if (!state.lastDigits.c1) {
-        Object.keys(cards).forEach(k => {
-          cards[k].staticTop.textContent = next[k];
-          cards[k].staticBottom.textContent = next[k];
-          cards[k].flapTop.textContent = next[k];
-          cards[k].flapBottom.textContent = next[k];
-        });
+        Object.keys(cards).forEach(k => setCardImmediate(cards[k], next[k]));
         state.lastDigits = { ...next };
         updateDateDisplay(now);
         updateDeadlineBadge(now);
